@@ -46,14 +46,16 @@ def pinball(y_true, y_pred):
 
 
 class Data:
-    def __init__(self):
+    def __init__(self, cols=None):
+        """cols: 쓸 특징 열 이름 목록 (None = 28개 전부). 19번 ablation에서 특징 그룹을 뺄 때 쓴다."""
         raw = load_features()
         self.L = {b: len(raw[b]) for b in BEARINGS}
         self.fpt = {b: detect_fpt_rms(raw[b]['h_rms'].to_numpy()) for b in BEARINGS}
         self.alarm = [b for b in BEARINGS if self.fpt[b] is not None]
         self.X = {}
         for b in self.alarm:
-            x = normalize_dual(raw[b]).to_numpy()
+            x = normalize_dual(raw[b])
+            x = (x if cols is None else x[list(cols)]).to_numpy()
             el = (np.arange(self.L[b]) - self.fpt[b]) / ELAPSED_SCALE
             self.X[b] = np.hstack([x, el[:, None]]).astype('float32')
 
@@ -91,8 +93,8 @@ def fit(Xtr, ytr, y_scale, epochs, seed, val=None):
     return m, scores
 
 
-def run(seed):
-    d = Data()
+def run(seed, cols=None, out_path=OUT_PATH, name='quantile'):
+    d = Data(cols)
     out = {}
     for test in d.alarm:
         t0 = time.time()
@@ -118,9 +120,9 @@ def run(seed):
         out[test] = {'q10': q[:, 0].tolist(), 'post_pred': q[:, 1].tolist(), 'q90': q[:, 2].tolist(),
                      'post_true': yt.tolist(), 'epochs': best, 'inner_cv_mae_steps': cv_mae}
         mae = np.abs(q[:, 1] - yt).mean() * INTERVAL_MIN
-        print('quantile', seed, test, 'epochs', best, f'{time.time() - t0:.0f}s', f'MAE {mae:.1f}min', flush=True)
-    OUT_PATH.mkdir(parents=True, exist_ok=True)
-    with open(OUT_PATH / f'quantile_s{seed}.json', 'w') as f:
+        print(name, seed, test, 'epochs', best, f'{time.time() - t0:.0f}s', f'MAE {mae:.1f}min', flush=True)
+    out_path.mkdir(parents=True, exist_ok=True)
+    with open(out_path / f'{name}_s{seed}.json', 'w') as f:
         json.dump(out, f)
 
 
