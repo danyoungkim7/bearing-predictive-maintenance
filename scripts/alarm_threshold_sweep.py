@@ -78,7 +78,7 @@ def plot(sweep, path):
                         color=TXT, fontsize=9, va='center')
         ax.axvline(RMS_THRESHOLD, color=SUB, lw=1, ls='--')
         ax.annotate(f'채택 {RMS_THRESHOLD}', (RMS_THRESHOLD, 1), xycoords=('data', 'axes fraction'),
-                    xytext=(4, -12), textcoords='offset points', color=SUB, fontsize=9)
+                    xytext=(-4, -12), textcoords='offset points', color=SUB, fontsize=9, ha='right')
         ax.set_title(title, color=TXT, loc='left', fontsize=11)
         ax.set_xlabel('RMS 임계값 (정상 기준 대비 배율)', color=SUB)
         ax.grid(color=GRID, lw=0.8); ax.set_axisbelow(True)
