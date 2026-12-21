@@ -60,3 +60,14 @@ def test_check_columns_rejects_other_order():
     except ValueError:
         return
     raise AssertionError
+
+
+def test_condition_split_folds():
+    from scripts import condition_split as cs
+    assert cs.condition('Bearing2_7') == 2
+    alarm = ['Bearing1_1', 'Bearing1_2', 'Bearing2_1', 'Bearing2_2', 'Bearing3_1']
+    train = [b for b in alarm if cs.condition(b) != 1]
+    folds = cs.inner_folds(train)
+    assert sorted(sum(folds, [])) == sorted(train) and len(folds) == 3
+    assert len(cs.inner_folds(['Bearing3_1', 'Bearing3_2'])) == 2
+    assert cs.COLS['h14'] == [c for c in cs.VARIANTS['no_vert']]
