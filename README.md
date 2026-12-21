@@ -25,7 +25,7 @@ Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 | 이상 탐지 | 지속 조건 기반 RMS 경보 |
 | 잔여수명 예측 | Histogram Gradient Boosting |
 | 검증 방식 | Leave-One-Bearing-Out, XJTU-SY 독립 테스트 |
-| 서비스 | FastAPI + Streamlit + Plotly |
+| 서비스 | FastAPI + Streamlit + Plotly, Docker Compose |
 | 자동화 테스트 | 65/65 Passed |
 
 ## 2. System Architecture
@@ -179,6 +179,27 @@ FEMTO에서 만든 경보 규칙과 모델을 하나도 바꾸지 않고, 다른
 - 두 모델 모두 경보 시점 예측과 실제 경보 후 수명의 순위 상관이 0에 가까웠습니다(GBM 0.10, CNN-LSTM −0.07).
 
 README의 RUL 수치(27.3분, 21.4분)는 FEMTO 안에서만 성립합니다. 17~21번 결과를 종합하면, 다음 개선은 모델 구조보다 학습 데이터의 경보 후 수명 범위를 넓히는 것입니다.
+
+### 3.6 경보 임계값 민감도 (22번, 사후 분석)
+
+채택한 RMS 경보 규칙(이동 중앙값 10회, 10회 연속)에서 임계값만 1.2~4.0으로 바꿔 FEMTO와 XJTU-SY에서 다시 계산했습니다.
+경보 규칙은 바꾸지 않았습니다. 정상·열화 정답이 없으므로 오경보는 대리 지표로 봅니다.
+하나는 정상 기준 직후 110~169번째 측정에서 울린 경보(뒤에 60회 이상 기록이 남은 베어링만)이고, 다른 하나는 수명 30% 이전 경보입니다.
+탐지 지연도 열화 시작 시점을 몰라 직접 잴 수 없어서, 경보 후 기록 종료까지의 선행 시간으로 대신합니다.
+
+| 임계값 | FEMTO 탐지 | FEMTO 수명 30% 이전 경보 | XJTU-SY 탐지 | XJTU-SY 초기 구간 경보 |
+|---:|---:|---:|---:|---:|
+| 1.5 | 14/17 | 2 | 11/13 | 0/7 |
+| **2.0 (채택)** | **12/17** | **0** | **11/13** | **0/7** |
+| 2.5 | 8/17 | 0 | 10/13 | 0/7 |
+| 3.0 | 5/17 | 0 | 10/13 | 0/7 |
+
+- FEMTO에서는 1.6~2.3 사이에서 탐지 12~13개가 유지되고 이른 경보가 없습니다. 2.4부터 탐지가 빠르게 줄어듭니다. 채택한 2.0은 이 안정 구간 안에 있습니다.
+- XJTU-SY는 1.4~3.0에서 탐지 10~11개로 임계값에 덜 민감합니다. 1.2~1.3에서는 초기 구간 경보가 2건 생깁니다.
+- 선행 시간 중앙값은 탐지된 베어링 구성에 따라 크게 출렁여서(FEMTO 2.4 → 2.5에서 5.1분 → 29.8분), "10분 이상 전 경보" 개수와 함께 읽어야 합니다.
+- 초기 구간 경보를 "뒤에 60회 이상 기록이 남은 베어링"에서만 세는 조건은 첫 실행 결과를 본 뒤 추가했습니다. 수명이 170분보다 짧은 XJTU 베어링 4개에서는 이 구간이 곧 고장 직전이라, 정상 경보가 오경보로 세어졌기 때문입니다.
+
+![alarm sweep](results/22_alarm_sweep/alarm_sweep.png)
 
 ## 4. Engineering Challenges
 
@@ -386,16 +407,21 @@ bearing_rul/
 │   ├── fpt_cnn_lstm_quantile.py   # 18번
 │   ├── feature_ablation.py        # 19번
 │   ├── condition_split.py         # 20번
-│   └── xjtu.py                    # 21번
-├── results/                       # 17~21번 예측 결과 (JSON)
+│   ├── xjtu.py                    # 21번
+│   └── alarm_threshold_sweep.py   # 22번
+├── results/                       # 17~22번 결과
 ├── tests/
 │   ├── test_alarm.py
 │   ├── test_metrics.py
 │   ├── test_feature_ablation.py
 │   ├── test_xjtu.py
+│   ├── test_alarm_sweep.py
 │   └── test_integration.py
 ├── dashboard.py
+├── Dockerfile
+├── docker-compose.yml
 ├── requirements.txt
+├── requirements-serve.txt         # Docker 서비스 이미지용
 └── README.md
 ```
 
@@ -421,6 +447,7 @@ bearing_rul/
 | 19 | 특징 그룹 ablation |
 | 20 | 운전조건 간 일반화 (LOCO) |
 | 21 | XJTU-SY 독립 테스트 |
+| 22 | 경보 임계값 민감도 (스크립트, 사후 분석) |
 
 ## 9. Getting Started
 
@@ -458,6 +485,20 @@ Git 저장소에 포함되지 않습니다.
 
 16번 노트북 후반에는 구현 및 파일 정리 작업도 포함되어
 있으므로 전체 셀을 일괄 실행하지 않습니다.
+
+### Run with Docker Compose
+
+`data/FEMTOBearingDataSet/`와 `checkpoints/final/`이 준비되어 있으면 한 줄로 API와 대시보드를 함께 띄웁니다.
+코드만 이미지에 들어가고, 데이터와 모델은 읽기 전용으로 연결됩니다 (이미지 약 2.4GB, 첫 빌드 약 4분).
+
+```cmd
+docker compose up --build
+```
+
+- Dashboard: http://localhost:8501
+- API Documentation: http://localhost:8000/docs
+- 8000번이나 8501번 포트를 다른 컨테이너가 쓰고 있으면 API가 시작되지 않습니다. 그 컨테이너를 멈추거나 `docker-compose.yml`의 `ports` 왼쪽 숫자(호스트 포트)를 바꿔 주세요.
+- 종료: `docker compose down`
 
 ### Run FastAPI
 
@@ -510,7 +551,7 @@ python -m pytest tests -v -rs
 - 최종 모델은 수평축 히스토그램 및 정규화 FFT를 사용합니다.
 - 추론 세션은 메모리에 저장되며 영구 저장 구조는 없습니다.
 - 실시간 추론의 이력 기반 이동평균 연산 최적화가 필요합니다.
-- 실제 센서 연동, Docker 배포 및 운영 환경 검증은 후속 과제입니다.
+- Docker Compose로 로컬 실행은 확인했습니다. 실제 센서 연동과 운영 환경 검증은 후속 과제입니다.
 
 본 프로젝트는 제조 AI 예지보전의 연구 및
 서비스 구현을 위한 프로토타입이며,
@@ -524,6 +565,7 @@ python -m pytest tests -v -rs
 - Machine Learning: scikit-learn
 - Deep Learning: PyTorch, TensorFlow/Keras
 - Backend: FastAPI, Uvicorn
+- Deployment: Docker, Docker Compose
 - Dashboard: Streamlit, Plotly
 - Testing: pytest
 - Development: Jupyter, Git, GitHub

@@ -4,7 +4,9 @@
 배포 시스템과 같은 히스토그램 RMS를 쓴다. XJTU-SY 특징(21번)이 있으면 함께 계산한다.
 
 정상·열화 정답이 없으므로 오경보는 13번 노트북과 같은 대리 지표로 본다.
-- 초기 구간 경보: 정상 기준 직후 110~169번째 측정에서 경보 (정상일 가능성이 높은 구간)
+- 초기 구간 경보: 정상 기준 직후 110~169번째 측정에서 경보 (정상일 가능성이 높은 구간).
+  초기 구간 뒤에 같은 길이(60회) 이상 기록이 더 있는 베어링(측정 230회 이상)에서만 센다. 수명이 이보다 짧으면 이 구간이 고장 직전일 수 있어
+  정상 경보를 오경보로 세게 된다 (XJTU-SY 1_1·1_2·1_3·2_2. 첫 실행 결과를 본 뒤 추가한 사후 수정).
 - 수명 30% 이전 경보: 의심 사례로만 센다
 탐지 지연도 열화 시작 정답이 없어 직접 잴 수 없다. 대신 경보 후 기록 종료까지의 선행 시간을 쓴다.
 
@@ -20,6 +22,7 @@ from src.alarm import detect_fpt_rms
 OUT_PATH = ROOT / 'results' / '22_alarm_sweep'
 THRESHOLDS = np.round(np.arange(1.2, 4.0001, 0.1), 1)
 EARLY_START, EARLY_END = 110, 170
+EARLY_MIN_LIFE = EARLY_END + (EARLY_END - EARLY_START)     # 230: 초기 구간 경보를 셀 최소 측정 수
 
 
 def load_rms():
@@ -39,7 +42,8 @@ def by_bearing(rms, interval, th):
         n = len(r)
         f = detect_fpt_rms(r, th=th, smooth=RMS_SMOOTH, persist=RMS_PERSIST) if n > EARLY_START else None
         rows.append({'bearing': b, 'n': n, 'evaluable': n > EARLY_START, 'fpt': f, 'detected': f is not None,
-                     'early_alarm': f is not None and EARLY_START <= f < EARLY_END,
+                     'early_eligible': n >= EARLY_MIN_LIFE,
+                     'early_alarm': f is not None and EARLY_START <= f < EARLY_END and n >= EARLY_MIN_LIFE,
                      'before_30pct': f is not None and f < 0.3 * n,
                      'lead_min': (n - 1 - f) * interval if f is not None else np.nan})
     return pd.DataFrame(rows)
@@ -49,7 +53,8 @@ def summarize(t):
     e = t[t.evaluable]
     det = e[e.detected]
     return {'평가 베어링': len(e), '탐지': int(e.detected.sum()), '탐지율(%)': 100 * e.detected.mean(),
-            '초기 구간 경보': int(e.early_alarm.sum()), '초기 구간 경보율(%)': 100 * e.early_alarm.mean(),
+            '초기 구간 평가 베어링': int(e.early_eligible.sum()), '초기 구간 경보': int(e.early_alarm.sum()),
+            '초기 구간 경보율(%)': 100 * e.early_alarm[e.early_eligible].mean() if e.early_eligible.any() else np.nan,
             '수명 30% 이전 경보': int(e.before_30pct.sum()),
             '선행 시간 중앙값(분)': det.lead_min.median() if len(det) else np.nan,
             '10분 이상 전 경보': int((det.lead_min >= 10).sum())}
