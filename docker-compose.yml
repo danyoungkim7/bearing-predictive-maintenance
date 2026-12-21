@@ -1,0 +1,33 @@
+# 실행: docker compose up --build  →  대시보드 http://localhost:8501, API 문서 http://localhost:8000/docs
+# 필요: data/FEMTOBearingDataSet/ (원본 CSV), checkpoints/final/ (final_rul_gbm.joblib, final_sae.pt, 선택: lobo_rul_gbm.joblib)
+services:
+  api:
+    build: .
+    image: bearing-pdm:latest
+    command: uvicorn src.api:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data:ro
+      - ./checkpoints:/app/checkpoints:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  dashboard:
+    build: .
+    image: bearing-pdm:latest
+    command: >
+      streamlit run dashboard.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+      --theme.base dark --theme.primaryColor "#38BDF8" --theme.backgroundColor "#0B1120"
+      --theme.secondaryBackgroundColor "#111827" --theme.textColor "#E2E8F0"
+    environment:
+      API_URL: http://api:8000
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy

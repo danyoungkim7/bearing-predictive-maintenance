@@ -1,3 +1,5 @@
+import os
+
 import streamlit as st
 import httpx
 import pandas as pd
@@ -15,7 +17,7 @@ MODE_LABELS = {
     'deploy': '배포 모델 · 전체 학습'
 }
 
-API = 'http://127.0.0.1:8000'
+API = os.environ.get('API_URL', 'http://127.0.0.1:8000')   # docker-compose에서는 http://api:8000
 
 st.set_page_config(
     page_title='Bearing Monitoring Center',
