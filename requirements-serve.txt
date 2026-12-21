@@ -1,0 +1,13 @@
+# Docker 서비스 이미지용 (API + 대시보드). 학습·노트북 패키지(TensorFlow 등)는 넣지 않음.
+--extra-index-url https://download.pytorch.org/whl/cpu
+numpy==2.4.6
+pandas==3.1.1
+scipy==1.17.1
+scikit-learn==1.9.1
+joblib==1.6.0
+torch==2.15.0
+fastapi==0.168.1
+uvicorn==0.57.0
+httpx==0.29.0
+streamlit==1.68.0
+plotly==7.2.0
