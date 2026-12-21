@@ -24,7 +24,7 @@ Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 | 상태 모니터링 | SAE 기반 Health Indicator |
 | 이상 탐지 | 지속 조건 기반 RMS 경보 |
 | 잔여수명 예측 | Histogram Gradient Boosting |
-| 검증 방식 | Leave-One-Bearing-Out |
+| 검증 방식 | Leave-One-Bearing-Out, XJTU-SY 독립 테스트 |
 | 서비스 | FastAPI + Streamlit + Plotly |
 | 자동화 테스트 | 65/65 Passed |
 
@@ -161,6 +161,24 @@ Bearing1_4의 공식 RUL과 파일 수 기반 RUL 간 차이는
 - 운전조건 2는 경보가 2/7개 베어링에서만 울렸습니다. LOCO 결과는 경보가 울린 뒤만 평가하므로, 경보 없이 고장난 5개는 이 수치에 들어 있지 않습니다.
 
 17~20번을 종합하면 오차의 큰 부분은 모델 구조보다 **서로 다른 고장 궤적 수, 특히 경보 후 수명이 긴 궤적 수**에서 옵니다.
+
+### 3.5 독립 테스트: XJTU-SY (21번)
+
+FEMTO에서 만든 경보 규칙과 모델을 하나도 바꾸지 않고, 다른 연구실의 XJTU-SY 15개 베어링(1분 간격, 운전조건 3종)에 한 번만 적용했습니다.
+판정 기준은 데이터를 받기 전에 사전 등록했습니다. 각 측정은 FEMTO와 같은 길이(앞 0.1초)만 쓰고, 경과 시간과 RUL만 분 단위로 맞췄습니다.
+
+| 항목 | 결과 |
+|---|---|
+| 경보 | 평가 가능 13개 중 **11개 경보**, 선행 시간 중앙값 50분 (측정이 짧은 2개는 평가 불가) |
+| 배포 GBM RUL | Micro MAE 77.4분, "항상 8.3분" 기준선 75.4분 → **실패** |
+| 18번 CNN-LSTM RUL | Micro MAE 72.1분 (기준선보다 4.3% 낮음, 사전 기준 10% 미달) → **실패** |
+
+- 경보 규칙은 측정 간격이 6배 긴 다른 시험기 데이터에서도 동작했습니다.
+- RUL은 일반화되지 않았습니다. XJTU-SY의 경보 후 수명은 0~263분(중앙값 50분)으로, FEMTO 학습 범위(중앙값 5분, 최대 110분)보다 깁니다.
+  배포 GBM은 XJTU 전체에서 최대 36분까지만 예측해 긴 꼬리 3개에서 오차가 75~129분이었고, 짧은 꼬리 베어링에서는 오차 2~3분으로 맞았습니다.
+- 두 모델 모두 경보 시점 예측과 실제 경보 후 수명의 순위 상관이 0에 가까웠습니다(GBM 0.10, CNN-LSTM −0.07).
+
+README의 RUL 수치(27.3분, 21.4분)는 FEMTO 안에서만 성립합니다. 17~21번 결과를 종합하면, 다음 개선은 모델 구조보다 학습 데이터의 경보 후 수명 범위를 넓히는 것입니다.
 
 ## 4. Engineering Challenges
 
@@ -351,7 +369,7 @@ bearing_rul/
 ├── 01~07_*.ipynb
 ├── 10~15_*.ipynb
 ├── 16_deployment_preparation.ipynb
-├── 17~20_*.ipynb              # 연구 실험 (사전 등록, 3.4절)
+├── 17~21_*.ipynb              # 연구 실험 (사전 등록, 3.4~3.5절)
 ├── src/
 │   ├── config.py
 │   ├── features.py
@@ -367,12 +385,14 @@ bearing_rul/
 │   ├── fpt_cnn_lstm_lobo.py       # 17번
 │   ├── fpt_cnn_lstm_quantile.py   # 18번
 │   ├── feature_ablation.py        # 19번
-│   └── condition_split.py         # 20번
-├── results/                       # 17~20번 예측 결과 (JSON)
+│   ├── condition_split.py         # 20번
+│   └── xjtu.py                    # 21번
+├── results/                       # 17~21번 예측 결과 (JSON)
 ├── tests/
 │   ├── test_alarm.py
 │   ├── test_metrics.py
 │   ├── test_feature_ablation.py
+│   ├── test_xjtu.py
 │   └── test_integration.py
 ├── dashboard.py
 ├── requirements.txt
@@ -400,6 +420,7 @@ bearing_rul/
 | 18 | 경보 후 경과 시간 입력 + 분위수 CNN-LSTM |
 | 19 | 특징 그룹 ablation |
 | 20 | 운전조건 간 일반화 (LOCO) |
+| 21 | XJTU-SY 독립 테스트 |
 
 ## 9. Getting Started
 
@@ -479,8 +500,8 @@ python -m pytest tests -v -rs
 
 ## 10. Limitations and Future Work
 
-- 외부 데이터셋을 활용한 독립적인 일반화 검증이 필요합니다.
-  다음 단계로 XJTU-SY 데이터(고장 궤적 15개, 운전조건 3종) 추가를 계획하고 있습니다.
+- XJTU-SY 독립 테스트(21번)에서 경보는 13개 중 11개가 울렸지만, RUL은 두 모델 모두 기준선을 넘지 못했습니다.
+  FEMTO 학습 데이터보다 긴 경보 후 수명을 예측하지 못하는 것이 주원인입니다.
 - 학습에 없던 운전조건에서는 경보 이후 RUL 예측이 "항상 50" 기준선보다 나빴습니다(20번 LOCO 39.0분 vs 34.8분).
 - 17개 중 5개 베어링에서 RMS 경보가 발생하지 않았습니다.
 - 탐지된 12개 중 7개는 기록 종료 10분 이내에 경보가 발생했습니다.
