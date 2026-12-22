@@ -26,7 +26,7 @@ Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 | 잔여수명 예측 | Histogram Gradient Boosting |
 | 검증 방식 | Leave-One-Bearing-Out, XJTU-SY 독립 테스트 |
 | 서비스 | FastAPI + Streamlit + Plotly, Docker Compose |
-| 자동화 테스트 | 65/65 Passed |
+| 자동화 테스트 | 75/75 Passed |
 
 ## 2. System Architecture
 
@@ -207,6 +207,7 @@ README의 RUL 수치(27.3분, 21.4분)는 FEMTO 안에서만 성립합니다. 17
 
 CNN, LSTM, CNN-LSTM 및 DANN을 적용했지만,
 새로운 베어링의 수명 예측 성능이 안정적으로 개선되지 않았습니다.
+DANN 구현과 결과는 `09_domain_adaptation.ipynb`에 있습니다.
 
 정상 구간의 진동 특징이 유사하더라도 실제 기록 수명은
 베어링마다 크게 다르다는 문제를 확인했습니다.
@@ -350,7 +351,7 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 
 ### Automated Test Results
 
-**65 passed, 0 failed, 0 skipped**
+**75 passed, 0 failed, 0 skipped**
 
 | 검증 항목 | 테스트 수 |
 |---|---:|
@@ -362,7 +363,10 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 | End-to-End 추론 (배포 모델) | 2 |
 | End-to-End 추론 (LOBO 검증 모드) | 1 |
 | PHM 평가 지표 | 3 |
-| 합계 | 65 |
+| 특징 ablation · 운전조건 분리 실험 (19·20번) | 5 |
+| XJTU-SY 독립 테스트 실험 (21번) | 3 |
+| 경보 임계값 sweep (22번) | 2 |
+| 합계 | 75 |
 
 - 17개 베어링에서 총 51개 원본 측정값의
   전처리 결과 일치 확인
@@ -375,7 +379,7 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 
 테스트 환경: Windows, Python 3.11.9, pytest 9.2.0
 
-실행 시간: 344.76초
+실행 시간: 약 3분 15초 (테스트를 5개 묶음으로 나눠 동시 실행)
 
 Starlette 테스트 클라이언트 관련 deprecation warning이
 1건 발생했으나 테스트는 모두 통과했습니다.
@@ -388,6 +392,7 @@ Starlette 테스트 클라이언트 관련 deprecation warning이
 ```text
 bearing_rul/
 ├── 01~07_*.ipynb
+├── 08~09_*.ipynb              # 초기 탐색: CNN 사전학습, DANN (최종 모델 미채택)
 ├── 10~15_*.ipynb
 ├── 16_deployment_preparation.ipynb
 ├── 17~21_*.ipynb              # 연구 실험 (사전 등록, 3.4~3.5절)
@@ -435,6 +440,8 @@ bearing_rul/
 | 05 | FPT 기반 CNN-LSTM |
 | 06 | Histogram 및 FFT 전처리 |
 | 07 | SAE, BOCPD, SPA 열화 분석 |
+| 08 | CNN 기반 RUL 사전학습 (초기 탐색, 최종 모델 미채택) |
+| 09 | DANN 도메인 적응 및 온라인 증분학습 (초기 탐색, 최종 모델 미채택) |
 | 10 | 열화 단계 분류 |
 | 11 | RMS CNN-LSTM |
 | 12 | 조건부 RUL 문제 재정의 및 GBM |
