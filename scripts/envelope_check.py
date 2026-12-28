@@ -26,7 +26,9 @@
 
 실행: python scripts/envelope_check.py wave {파형 폴더} {출력 폴더}   → 원본이 있는 PC에서, numpy만 사용
       python -m scripts.envelope_check score {출력 폴더}
-결과: results/23_maintenance_decision/envelope_*.csv
+결과: results/23_maintenance_decision/envelope_*.csv (원본이 있는 PC에서 실행하고 출력을 옮겨 적었다)
+      envelope_posthoc_*.csv는 결과를 본 뒤의 점검이다. onset = 임계값을 끝까지 계속 넘기 시작한 때(종료 몇 분 전, 마지막 2회 제외, 0은 없음),
+      injection = 7개의 종료 10~20분 전 수평축 파형에 외륜 결함 충격(4kHz 공진)을 심었을 때 잡힌 수
 """
 import sys
 from pathlib import Path
@@ -163,7 +165,7 @@ if __name__ == '__main__':
         for b in sys.argv[4:]:
             parts = [wave_features(np.load(p)) for p in sorted(src.glob(f'{b}*.npy'))]
             np.savez_compressed(dst / f'{b}.npz', kurt=np.concatenate([p[0] for p in parts]),
-                                spec=np.concatenate([p[1] for p in parts]).astype(np.float16))
+                                spec=np.concatenate([p[1] for p in parts]))   # float16은 넘친다
             print(b, sum(len(p[0]) for p in parts), flush=True)
     else:
         score(sys.argv[2])
