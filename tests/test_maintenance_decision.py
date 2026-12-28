@@ -1,0 +1,58 @@
+"""23번 실험의 임계값 선택, 채점, 정비 시뮬레이션 규칙 확인 (데이터 없이 실행)."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from scripts.maintenance_decision import (build_inputs, nested_oof, per_bearing, pick_threshold, simulate, summarize)
+
+
+def test_threshold_keeps_risk_and_maximizes_postponement():
+    score = np.array([5., 4, 3, 2, 1])
+    fail = np.array([0., 0, 0, 1, 1])
+    thr = pick_threshold(score, fail, np.ones(5), 0.5)          # 원래 위험 0.4 → 한도 0.2
+    assert thr == 3
+    assert pick_threshold(-score, fail, np.ones(5), 0.5) == np.inf   # 가장 안전하다는 쪽이 고장이면 미루지 않음
+
+
+def test_threshold_does_not_split_ties():
+    score = np.array([2., 1, 1, 1])
+    fail = np.array([0., 0, 0, 1])
+    assert pick_threshold(score, fail, np.ones(4), 0.5) == 2     # 1점을 모두 미루면 위험 0.25 > 0.125
+
+
+def test_nested_oof_never_scores_a_bearing_with_its_own_data():
+    outer, inner = nested_oof(lambda h: {b: h for b in h}, ['a', 'b', 'c'])
+    assert outer['a'] == ('a',)
+    assert set(inner['a']) == {'b', 'c'}
+    assert all('a' in inner['a'][c] and c in inner['a'][c] for c in inner['a'])
+
+
+def _one(n):
+    return {'x': {'left': np.arange(n - 1, -1, -1) / 6}}
+
+
+def test_metrics_for_trivial_policies():
+    data = _one(600)
+    keep = summarize(per_bearing({'x': np.ones(600, bool)}, data, 10))
+    assert keep['risk_ratio'] == 1 and keep['postponed'] == 1
+    replace = summarize(per_bearing({'x': np.zeros(600, bool)}, data, 10))
+    assert replace['postponed'] == 0 and np.isclose(replace['cost'], 1 - replace['base'])
+
+
+def test_simulation_separates_missed_late_and_early():
+    data, n = _one(600), 600
+    assert simulate({'x': np.ones(n, bool)}, data, 10)['missed'] == pytest.approx(1)
+    r = simulate({'x': np.zeros(n, bool)}, data, 10)
+    assert r['prevented'] == pytest.approx(1) and r['wasted_life'] > 0.7
+    p = np.ones(n, bool)
+    p[-1] = False                                               # 마지막 측정에서야 교체 답
+    assert simulate({'x': p}, data, 10)['late'] == pytest.approx(1)
+
+
+def test_inputs_do_not_use_future():
+    rng = np.random.default_rng(0)
+    cols = [f'{a}_{c}' for a in 'hv' for c in ['rms', 'fft_power'] + [f'band{k}' for k in range(8)]]
+    df = pd.DataFrame(rng.uniform(0.1, 1, (300, len(cols))), columns=cols)
+    full, cut = build_inputs(df), build_inputs(df.iloc[:200])
+    assert full.shape[1] == 38
+    np.testing.assert_allclose(full.iloc[:200].to_numpy(), cut.to_numpy())
