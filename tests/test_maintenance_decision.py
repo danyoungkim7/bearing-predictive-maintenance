@@ -56,3 +56,12 @@ def test_inputs_do_not_use_future():
     full, cut = build_inputs(df), build_inputs(df.iloc[:200])
     assert full.shape[1] == 38
     np.testing.assert_allclose(full.iloc[:200].to_numpy(), cut.to_numpy())
+
+
+def test_threshold_cut_matches_penalty_ratio():
+    """w배 벌점의 기대 비용이 같아지는 확률 1/(1+w)과 점수 기준이 일치한다."""
+    from scripts.maintenance_decision_loss import safe_cut
+    for w in (10, 20):
+        p = 1 / (1 + np.exp(safe_cut(w)))
+        assert p == pytest.approx(1 / (1 + w))
+        assert w * p == pytest.approx(1 - p)
