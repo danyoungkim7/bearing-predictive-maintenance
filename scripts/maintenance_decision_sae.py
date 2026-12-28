@@ -186,4 +186,5 @@ if __name__ == '__main__':
         res = Parallel(n_jobs=4)(delayed(train_many)(g, hist, seed) for g in groups)
         pickle.dump({h: v for r in res for h, v in r.items()}, open(CACHE / f'sae_hi_s{seed}.pkl', 'wb'))
     else:
-        score()
+        from scripts.maintenance_decision_sae import score as run_score    # 병렬 작업이 load_feats 캐시를 쓰게 모듈로 부른다
+        run_score()
