@@ -29,7 +29,7 @@
 - 네 가지 실수: T분마다 정비 기회가 오는 시뮬레이션. 시작 시점은 60개로 바꿔 평균한다.
 - 95% 구간은 베어링을 다시 뽑은 bootstrap 2,000회. 차이의 구간이 0을 포함하면 "구분하지 못했다"로 쓴다.
 
-실행 (프로젝트 루트): python -m scripts.maintenance_decision {exp01|exp02}
+실행 (프로젝트 루트): python -m scripts.maintenance_decision {exp01|exp02} [T ...]
 결과: results/23_maintenance_decision/
 """
 import json
@@ -277,11 +277,11 @@ def signal_scores(data, col):
 # ----------------------------------------------------------------------------- 실행
 def run_exp01(data):
     fp, fpt = existing_rul(data)
-    models = {'01-B 기존 RUL + 여유': nested_oof(fp, BEARINGS)}
+    models = {'01-B 기존 RUL + 여유': nested_oof(fp, BEARINGS, n_jobs=4)}
     lin = {a: nested_oof(make_linear(data, 'rul', a), BEARINGS, n_jobs=4) for a in ALPHAS}
     o, i, chosen = choose_alpha(lin, data, 'rul')
     models['01-C 새 RUL (선형)'] = (o, i)
-    models['01-C 새 RUL (GBM)'] = nested_oof(make_new_gbm(data, 'rul'), BEARINGS)
+    models['01-C 새 RUL (GBM)'] = nested_oof(make_new_gbm(data, 'rul'), BEARINGS, n_jobs=4)
     return models, {'fpt': fpt, 'alpha': chosen}
 
 
@@ -289,7 +289,7 @@ def run_exp02(data, T):
     lin = {a: nested_oof(make_linear(data, T, a), BEARINGS, n_jobs=4) for a in ALPHAS}
     o, i, chosen = choose_alpha(lin, data, T)
     return {'02 위험 직접 (선형)': (o, i),
-            '02 위험 직접 (GBM)': nested_oof(make_new_gbm(data, T), BEARINGS)}, {'alpha': chosen}
+            '02 위험 직접 (GBM)': nested_oof(make_new_gbm(data, T), BEARINGS, n_jobs=4)}, {'alpha': chosen}
 
 
 def rul_errors(outer, data, fpt):
@@ -320,7 +320,7 @@ def score_all(models, data, T, extra_posts=None):
     return pd.DataFrame(rows), posts
 
 
-def main(exp):
+def main(exp, horizons=HORIZONS):
     import pickle
     OUT.mkdir(parents=True, exist_ok=True)
     cache = ROOT / 'data' / 'processed' / 'maintenance_decision'
@@ -335,7 +335,7 @@ def main(exp):
                   open(OUT / 'exp01_info.json', 'w'), ensure_ascii=False, indent=1)
     models, info = pickle.load(open(cache / 'exp01.pkl', 'rb'))
     tables, bear, diffs = [], [], []
-    for T in HORIZONS:
+    for T in horizons:
         ms = {**models, **{n: signal_scores(data, c) for n, c in base.items()}}
         if exp == 'exp02':
             new, inf2 = run_exp02(data, T)
@@ -363,10 +363,11 @@ def main(exp):
                 ci = bootstrap(A, C)
                 diffs.append({'T': T, 'limit': lim, 'a': a, 'b': c,
                               **{k: sa[k] - sc[k] for k in ci}, **{f'{k}_ci': v for k, v in ci.items()}})
-    pd.concat(tables).to_csv(OUT / f'{exp}_summary.csv', index=False)
-    pd.DataFrame(bear).to_csv(OUT / f'{exp}_by_bearing.csv', index=False)
-    pd.DataFrame(diffs).to_csv(OUT / f'{exp}_diffs.csv', index=False)
+    tag = exp if tuple(horizons) == HORIZONS else f'{exp}_T' + '_'.join(map(str, horizons))
+    pd.concat(tables).to_csv(OUT / f'{tag}_summary.csv', index=False)
+    pd.DataFrame(bear).to_csv(OUT / f'{tag}_by_bearing.csv', index=False)
+    pd.DataFrame(diffs).to_csv(OUT / f'{tag}_diffs.csv', index=False)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    main(sys.argv[1], tuple(int(t) for t in sys.argv[2:]) or HORIZONS)
