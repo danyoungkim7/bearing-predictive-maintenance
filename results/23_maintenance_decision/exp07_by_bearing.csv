@@ -1,0 +1,341 @@
+model,bearing,late,auc
+"1 선형, FFT 하나",Bearing1_1,False,0.9786798046738752
+"1 선형, FFT 하나",Bearing1_2,False,0.8497189695550351
+"1 선형, FFT 하나",Bearing1_3,False,0.9506523162060039
+"1 선형, FFT 하나",Bearing1_4,False,0.8795075446352884
+"1 선형, FFT 하나",Bearing1_5,True,0.997675449889852
+"1 선형, FFT 하나",Bearing1_6,True,0.9286953641907313
+"1 선형, FFT 하나",Bearing1_7,False,0.9804660511274418
+"1 선형, FFT 하나",Bearing2_1,False,0.7402525476295967
+"1 선형, FFT 하나",Bearing2_2,False,0.8798512543864242
+"1 선형, FFT 하나",Bearing2_3,True,0.6288410644710726
+"1 선형, FFT 하나",Bearing2_4,True,0.5059779536461277
+"1 선형, FFT 하나",Bearing2_5,False,0.6972652060671058
+"1 선형, FFT 하나",Bearing2_6,True,0.8487008969996906
+"1 선형, FFT 하나",Bearing2_7,True,0.8249513753820505
+"1 선형, FFT 하나",Bearing3_1,True,0.5612371330537552
+"1 선형, FFT 하나",Bearing3_2,False,0.9455527475230916
+"1 선형, FFT 하나",Bearing3_3,False,0.7761640590911925
+"2 GBM, FFT 하나",Bearing1_1,False,0.9419347002840202
+"2 GBM, FFT 하나",Bearing1_2,False,0.7922365339578454
+"2 GBM, FFT 하나",Bearing1_3,False,0.9128745053702656
+"2 GBM, FFT 하나",Bearing1_4,False,0.8289839195586682
+"2 GBM, FFT 하나",Bearing1_5,True,0.9711433925557176
+"2 GBM, FFT 하나",Bearing1_6,True,0.8836799930884036
+"2 GBM, FFT 하나",Bearing1_7,False,0.9364086740782614
+"2 GBM, FFT 하나",Bearing2_1,False,0.7670469649977847
+"2 GBM, FFT 하나",Bearing2_2,False,0.7772743937568742
+"2 GBM, FFT 하나",Bearing2_3,True,0.5163658751745939
+"2 GBM, FFT 하나",Bearing2_4,True,0.5398247597512719
+"2 GBM, FFT 하나",Bearing2_5,False,0.6696912823655585
+"2 GBM, FFT 하나",Bearing2_6,True,0.7887875038663781
+"2 GBM, FFT 하나",Bearing2_7,True,0.5716865796054459
+"2 GBM, FFT 하나",Bearing3_1,True,0.6056519252764011
+"2 GBM, FFT 하나",Bearing3_2,False,0.8669961756088833
+"2 GBM, FFT 하나",Bearing3_3,False,0.7490182634170666
+"3 GBM, 증가",Bearing1_1,False,0.9893181025462155
+"3 GBM, 증가",Bearing1_2,False,0.8640983606557378
+"3 GBM, 증가",Bearing1_3,False,0.9477105709440361
+"3 GBM, 증가",Bearing1_4,False,0.7851767805208864
+"3 GBM, 증가",Bearing1_5,True,0.8694532658140932
+"3 GBM, 증가",Bearing1_6,True,0.903936010137008
+"3 GBM, 증가",Bearing1_7,False,0.987744174360907
+"3 GBM, 증가",Bearing2_1,False,0.8279796189632255
+"3 GBM, 증가",Bearing2_2,False,0.9685748703713403
+"3 GBM, 증가",Bearing2_3,True,0.5994909211203411
+"3 GBM, 증가",Bearing2_4,True,0.47139626907857546
+"3 GBM, 증가",Bearing2_5,False,0.5615213727593076
+"3 GBM, 증가",Bearing2_6,True,0.7987936900711413
+"3 GBM, 증가",Bearing2_7,True,0.6743539872186718
+"3 GBM, 증가",Bearing3_1,True,0.6723217689668318
+"3 GBM, 증가",Bearing3_2,False,0.9699416277145348
+"3 GBM, 증가",Bearing3_3,False,0.995013401483513
+"4 GBM, 증가+크기",Bearing1_1,False,0.9937341172953311
+"4 GBM, 증가+크기",Bearing1_2,False,0.8594847775175644
+"4 GBM, 증가+크기",Bearing1_3,False,0.9556618368986343
+"4 GBM, 증가+크기",Bearing1_4,False,0.8349179023696807
+"4 GBM, 증가+크기",Bearing1_5,True,0.8549194632792607
+"4 GBM, 증가+크기",Bearing1_6,True,0.8627256168239775
+"4 GBM, 증가+크기",Bearing1_7,False,0.9992227247032222
+"4 GBM, 증가+크기",Bearing2_1,False,0.8386575099689854
+"4 GBM, 증가+크기",Bearing2_2,False,0.9605876499240559
+"4 GBM, 증가+크기",Bearing2_3,True,0.8780140410203632
+"4 GBM, 증가+크기",Bearing2_4,True,0.812521198417185
+"4 GBM, 증가+크기",Bearing2_5,False,0.5372989122108166
+"4 GBM, 증가+크기",Bearing2_6,True,0.8932879678317353
+"4 GBM, 증가+크기",Bearing2_7,True,0.7438177271464295
+"4 GBM, 증가+크기",Bearing3_1,True,0.8113800991231414
+"4 GBM, 증가+크기",Bearing3_2,False,0.9992843244693936
+"4 GBM, 증가+크기",Bearing3_3,False,0.9952003989278813
+"3 선형, 증가",Bearing1_1,False,0.9929555533409736
+"3 선형, 증가",Bearing1_2,False,0.8859718969555035
+"3 선형, 증가",Bearing1_3,False,0.9561527476123888
+"3 선형, 증가",Bearing1_4,False,0.8763123231216662
+"3 선형, 증가",Bearing1_5,True,0.9988556060996194
+"3 선형, 증가",Bearing1_6,True,0.9285369734407511
+"3 선형, 증가",Bearing1_7,False,0.9973148671565857
+"3 선형, 증가",Bearing2_1,False,0.7247673903411609
+"3 선형, 증가",Bearing2_2,False,0.9264913842769602
+"3 선형, 증가",Bearing2_3,True,0.745809747849739
+"3 선형, 증가",Bearing2_4,True,0.49638213680045223
+"3 선형, 증가",Bearing2_5,False,0.6874444614677493
+"3 선형, 증가",Bearing2_6,True,0.8532941540364987
+"3 선형, 증가",Bearing2_7,True,0.6337871631008614
+"3 선형, 증가",Bearing3_1,True,0.6134197483797179
+"3 선형, 증가",Bearing3_2,False,0.9083711672220606
+"3 선형, 증가",Bearing3_3,False,0.8007853892663467
+"4 선형, 증가+크기",Bearing1_1,False,0.9966428322288106
+"4 선형, 증가+크기",Bearing1_2,False,0.8798594847775175
+"4 선형, 증가+크기",Bearing1_3,False,0.9819032459611436
+"4 선형, 증가+크기",Bearing1_4,False,0.9177197855941156
+"4 선형, 증가+크기",Bearing1_5,True,0.9932766858352645
+"4 선형, 증가+크기",Bearing1_6,True,0.9106100203748102
+"4 선형, 증가+크기",Bearing1_7,False,0.9982805728283399
+"4 선형, 증가+크기",Bearing2_1,False,0.7276030128489146
+"4 선형, 증가+크기",Bearing2_2,False,0.9125333892002304
+"4 선형, 증가+크기",Bearing2_3,True,0.6780765272366389
+"4 선형, 증가+크기",Bearing2_4,True,0.4271339739966083
+"4 선형, 증가+크기",Bearing2_5,False,0.6401256319901945
+"4 선형, 증가+크기",Bearing2_6,True,0.8296937828642128
+"4 선형, 증가+크기",Bearing2_7,True,0.5557099194220617
+"4 선형, 증가+크기",Bearing3_1,True,0.5382672512390393
+"4 선형, 증가+크기",Bearing3_2,False,0.9377026815467537
+"4 선형, 증가+크기",Bearing3_3,False,0.8242224022938354
+"5 선형, 38개 (alpha 고정)",Bearing1_1,False,0.9966428322288106
+"5 선형, 38개 (alpha 고정)",Bearing1_2,False,0.8731381733021077
+"5 선형, 38개 (alpha 고정)",Bearing1_3,False,0.9818883698789087
+"5 선형, 38개 (alpha 고정)",Bearing1_4,False,0.9175241597871592
+"5 선형, 38개 (alpha 고정)",Bearing1_5,True,0.9899150287528967
+"5 선형, 38개 (alpha 고정)",Bearing1_6,True,0.8999186447511466
+"5 선형, 38개 (alpha 고정)",Bearing1_7,False,0.998264870297092
+"5 선형, 38개 (alpha 고정)",Bearing2_1,False,0.7223526805494018
+"5 선형, 38개 (alpha 고정)",Bearing2_2,False,0.9093908762373645
+"5 선형, 38개 (alpha 고정)",Bearing2_3,True,0.6522366389766963
+"5 선형, 38개 (alpha 고정)",Bearing2_4,True,0.4125777275296778
+"5 선형, 38개 (alpha 고정)",Bearing2_5,False,0.6253332311935039
+"5 선형, 38개 (alpha 고정)",Bearing2_6,True,0.8042375502629138
+"5 선형, 38개 (alpha 고정)",Bearing2_7,True,0.567657682689636
+"5 선형, 38개 (alpha 고정)",Bearing3_1,True,0.5281166603126191
+"5 선형, 38개 (alpha 고정)",Bearing3_2,False,0.9320779191733949
+"5 선형, 38개 (alpha 고정)",Bearing3_3,False,0.8240354048494671
+"보조 GBM, 크기만",Bearing1_1,False,0.9892059893367882
+"보조 GBM, 크기만",Bearing1_2,False,0.7107962529274005
+"보조 GBM, 크기만",Bearing1_3,False,0.9618949153550921
+"보조 GBM, 크기만",Bearing1_4,False,0.8915450526233422
+"보조 GBM, 크기만",Bearing1_5,True,0.8799530798500843
+"보조 GBM, 크기만",Bearing1_6,True,0.7438605585433811
+"보조 GBM, 크기만",Bearing1_7,False,0.9732821430814648
+"보조 GBM, 크기만",Bearing2_1,False,0.845691182986265
+"보조 GBM, 크기만",Bearing2_2,False,0.9407636306499765
+"보조 GBM, 크기만",Bearing2_3,True,0.907685804601926
+"보조 GBM, 크기만",Bearing2_4,True,0.5503109101187111
+"보조 GBM, 크기만",Bearing2_5,False,0.3736594147387774
+"보조 GBM, 크기만",Bearing2_6,True,0.8885864522115683
+"보조 GBM, 크기만",Bearing2_7,True,0.9410947485412614
+"보조 GBM, 크기만",Bearing3_1,True,0.9238467403736179
+"보조 GBM, 크기만",Bearing3_2,False,0.9973273991903921
+"보조 GBM, 크기만",Bearing3_3,False,0.9827962351181201
+"보조 선형, 크기만",Bearing1_1,False,0.9984366435796502
+"보조 선형, 크기만",Bearing1_2,False,0.8562997658079625
+"보조 선형, 크기만",Bearing1_3,False,0.9985347058998542
+"보조 선형, 크기만",Bearing1_4,False,0.9992435802131017
+"보조 선형, 크기만",Bearing1_5,True,0.9295196406603152
+"보조 선형, 크기만",Bearing1_6,True,0.7968278652526692
+"보조 선형, 크기만",Bearing1_7,False,1.0
+"보조 선형, 크기만",Bearing2_1,False,0.786685866194063
+"보조 선형, 크기만",Bearing2_2,False,0.8525113916094904
+"보조 선형, 크기만",Bearing2_3,True,0.33053370580019115
+"보조 선형, 크기만",Bearing2_4,True,0.2674109666478236
+"보조 선형, 크기만",Bearing2_5,False,0.4160946836218783
+"보조 선형, 크기만",Bearing2_6,True,0.6615218063717909
+"보조 선형, 크기만",Bearing2_7,True,0.10475131981105862
+"보조 선형, 크기만",Bearing3_1,True,0.3903926801372474
+"보조 선형, 크기만",Bearing3_2,False,0.9777581464003757
+"보조 선형, 크기만",Bearing3_3,False,0.9999376675185438
+"포락선 GBM, 증가+크기+포락선",Bearing1_1,False,0.9926316707359609
+"포락선 GBM, 증가+크기+포락선",Bearing1_2,False,0.8583372365339578
+"포락선 GBM, 증가+크기+포락선",Bearing1_3,False,0.9527089345749903
+"포락선 GBM, 증가+크기+포락선",Bearing1_4,False,0.8368480769983175
+"포락선 GBM, 증가+크기+포락선",Bearing1_5,True,0.8640817669441822
+"포락선 GBM, 증가+크기+포락선",Bearing1_6,True,0.8637911545965715
+"포락선 GBM, 증가+크기+포락선",Bearing1_7,False,0.9997487595000315
+"포락선 GBM, 증가+크기+포락선",Bearing2_1,False,0.8574656623836953
+"포락선 GBM, 증가+크기+포락선",Bearing2_2,False,0.966191798041167
+"포락선 GBM, 증가+크기+포락선",Bearing2_3,True,0.7967268249650812
+"포락선 GBM, 증가+크기+포락선",Bearing2_4,True,0.8285754663651781
+"포락선 GBM, 증가+크기+포락선",Bearing2_5,False,0.5559981614830702
+"포락선 GBM, 증가+크기+포락선",Bearing2_6,True,0.8705536653263223
+"포락선 GBM, 증가+크기+포락선",Bearing2_7,True,0.7299249791608781
+"포락선 GBM, 증가+크기+포락선",Bearing3_1,True,0.8675657643919177
+"포락선 GBM, 증가+크기+포락선",Bearing3_2,False,0.9939503052803436
+"포락선 GBM, 증가+크기+포락선",Bearing3_3,False,0.9642834881256622
+"포락선 선형, FFT 하나+포락선",Bearing1_1,False,0.9592655339080173
+"포락선 선형, FFT 하나+포락선",Bearing1_2,False,0.8941217798594847
+"포락선 선형, FFT 하나+포락선",Bearing1_3,False,0.9592767248817352
+"포락선 선형, FFT 하나+포락선",Bearing1_4,False,0.7579717516334754
+"포락선 선형, FFT 하나+포락선",Bearing1_5,True,0.9933052956827739
+"포락선 선형, FFT 하나+포락선",Bearing1_6,True,0.8145748288299963
+"포락선 선형, FFT 하나+포락선",Bearing1_7,False,0.9937425412976573
+"포락선 선형, FFT 하나+포락선",Bearing2_1,False,0.8248338502436864
+"포락선 선형, FFT 하나+포락선",Bearing2_2,False,0.8733043523804536
+"포락선 선형, FFT 하나+포락선",Bearing2_3,True,0.5367657869587591
+"포락선 선형, FFT 하나+포락선",Bearing2_4,True,0.7381006218202374
+"포락선 선형, FFT 하나+포락선",Bearing2_5,False,0.4478627240692508
+"포락선 선형, FFT 하나+포락선",Bearing2_6,True,0.7990720692854932
+"포락선 선형, FFT 하나+포락선",Bearing2_7,True,0.4115031953320366
+"포락선 선형, FFT 하나+포락선",Bearing3_1,True,0.7839782691574534
+"포락선 선형, FFT 하나+포락선",Bearing3_2,False,0.880560463399906
+"포락선 선형, FFT 하나+포락선",Bearing3_3,False,0.7734214299071246
+"5 GBM, 38개 (EXP 02)",Bearing1_1,False,0.9909063730131048
+"5 GBM, 38개 (EXP 02)",Bearing1_2,False,0.860281030444965
+"5 GBM, 38개 (EXP 02)",Bearing1_3,False,0.9774627354140014
+"5 GBM, 38개 (EXP 02)",Bearing1_4,False,0.8421038903452144
+"5 GBM, 38개 (EXP 02)",Bearing1_5,True,0.9688581809858953
+"5 GBM, 38개 (EXP 02)",Bearing1_6,True,0.9551538190169695
+"5 GBM, 38개 (EXP 02)",Bearing1_7,False,0.9990107405313737
+"5 GBM, 38개 (EXP 02)",Bearing2_1,False,0.9228178998670802
+"5 GBM, 38개 (EXP 02)",Bearing2_2,False,0.9759335882260515
+"5 GBM, 38개 (EXP 02)",Bearing2_3,True,0.8576233183856502
+"5 GBM, 38개 (EXP 02)",Bearing2_4,True,0.9271905031091012
+"5 GBM, 38개 (EXP 02)",Bearing2_5,False,0.5510571472345641
+"5 GBM, 38개 (EXP 02)",Bearing2_6,True,0.9458088462728117
+"5 GBM, 38개 (EXP 02)",Bearing2_7,True,0.5918310641844957
+"5 GBM, 38개 (EXP 02)",Bearing3_1,True,0.8215306900495616
+"5 GBM, 38개 (EXP 02)",Bearing3_2,False,0.9983897300561357
+"5 GBM, 38개 (EXP 02)",Bearing3_3,False,0.9762513245652309
+"5 선형, 38개 (EXP 02)",Bearing1_1,False,0.9966428322288106
+"5 선형, 38개 (EXP 02)",Bearing1_2,False,0.8731381733021077
+"5 선형, 38개 (EXP 02)",Bearing1_3,False,0.9818883698789087
+"5 선형, 38개 (EXP 02)",Bearing1_4,False,0.9175241597871592
+"5 선형, 38개 (EXP 02)",Bearing1_5,True,0.9899150287528967
+"5 선형, 38개 (EXP 02)",Bearing1_6,True,0.8999186447511466
+"5 선형, 38개 (EXP 02)",Bearing1_7,False,0.998264870297092
+"5 선형, 38개 (EXP 02)",Bearing2_1,False,0.7223526805494018
+"5 선형, 38개 (EXP 02)",Bearing2_2,False,0.9093908762373645
+"5 선형, 38개 (EXP 02)",Bearing2_3,True,0.6522366389766963
+"5 선형, 38개 (EXP 02)",Bearing2_4,True,0.4125777275296778
+"5 선형, 38개 (EXP 02)",Bearing2_5,False,0.6253332311935039
+"5 선형, 38개 (EXP 02)",Bearing2_6,True,0.8042375502629138
+"5 선형, 38개 (EXP 02)",Bearing2_7,True,0.7299249791608778
+"5 선형, 38개 (EXP 02)",Bearing3_1,True,0.5281166603126191
+"5 선형, 38개 (EXP 02)",Bearing3_2,False,0.9320779191733949
+"5 선형, 38개 (EXP 02)",Bearing3_3,False,0.8240354048494671
+"0 FFT, 17개로 고름",Bearing1_1,False,0.9786798046738752
+"0 FFT, 17개로 고름",Bearing1_2,False,0.8497189695550351
+"0 FFT, 17개로 고름",Bearing1_3,False,0.9506114069798577
+"0 FFT, 17개로 고름",Bearing1_4,False,0.8795075446352884
+"0 FFT, 17개로 고름",Bearing1_5,True,0.997675449889852
+"0 FFT, 17개로 고름",Bearing1_6,True,0.9286953641907313
+"0 FFT, 17개로 고름",Bearing1_7,False,0.9804660511274418
+"0 FFT, 17개로 고름",Bearing2_1,False,0.7402525476295967
+"0 FFT, 17개로 고름",Bearing2_2,False,0.8798512543864242
+"0 FFT, 17개로 고름",Bearing2_3,True,0.6288410644710726
+"0 FFT, 17개로 고름",Bearing2_4,True,0.5059779536461277
+"0 FFT, 17개로 고름",Bearing2_5,False,0.6972652060671058
+"0 FFT, 17개로 고름",Bearing2_6,True,0.8487008969996906
+"0 FFT, 17개로 고름",Bearing2_7,True,0.9044178938594054
+"0 FFT, 17개로 고름",Bearing3_1,True,0.5612371330537552
+"0 FFT, 17개로 고름",Bearing3_2,False,0.9455527475230916
+"0 FFT, 17개로 고름",Bearing3_3,False,0.7761640590911925
+더미 가동 시간,Bearing1_1,False,1.0
+더미 가동 시간,Bearing1_2,False,1.0
+더미 가동 시간,Bearing1_3,False,1.0
+더미 가동 시간,Bearing1_4,False,1.0
+더미 가동 시간,Bearing1_5,True,1.0
+더미 가동 시간,Bearing1_6,True,1.0
+더미 가동 시간,Bearing1_7,False,1.0
+더미 가동 시간,Bearing2_1,False,1.0
+더미 가동 시간,Bearing2_2,False,1.0
+더미 가동 시간,Bearing2_3,True,1.0
+더미 가동 시간,Bearing2_4,True,1.0
+더미 가동 시간,Bearing2_5,False,1.0
+더미 가동 시간,Bearing2_6,True,1.0
+더미 가동 시간,Bearing2_7,True,1.0
+더미 가동 시간,Bearing3_1,True,1.0
+더미 가동 시간,Bearing3_2,False,1.0
+더미 가동 시간,Bearing3_3,False,1.0
+포락선 신호 env_size_periodic,Bearing1_1,False,0.9774777019283472
+포락선 신호 env_size_periodic,Bearing1_2,False,0.9667213114754099
+포락선 신호 env_size_periodic,Bearing1_3,False,0.9928594805272083
+포락선 신호 env_size_periodic,Bearing1_4,False,0.8319183066630149
+포락선 신호 env_size_periodic,Bearing1_5,True,0.9784353274397047
+포락선 신호 env_size_periodic,Bearing1_6,True,0.7271215361022916
+포락선 신호 env_size_periodic,Bearing1_7,False,0.9990892531876138
+포락선 신호 env_size_periodic,Bearing2_1,False,0.6971422241914045
+포락선 신호 env_size_periodic,Bearing2_2,False,0.8791049075577437
+포락선 신호 env_size_periodic,Bearing2_3,True,0.454853708740719
+포락선 신호 env_size_periodic,Bearing2_4,True,0.7968061051441493
+포락선 신호 env_size_periodic,Bearing2_5,False,0.1873448751340585
+포락선 신호 env_size_periodic,Bearing2_6,True,0.818280235075781
+포락선 신호 env_size_periodic,Bearing2_7,True,0.47318699638788553
+포락선 신호 env_size_periodic,Bearing3_1,True,0.8194576820434617
+포락선 신호 env_size_periodic,Bearing3_2,False,0.8376422964238588
+포락선 신호 env_size_periodic,Bearing3_3,False,0.8155581873714391
+포락선 신호 env_size_kurtosis,Bearing1_1,False,0.9723422940854054
+포락선 신호 env_size_kurtosis,Bearing1_2,False,0.5720140515222482
+포락선 신호 env_size_kurtosis,Bearing1_3,False,0.7722174288179465
+포락선 신호 env_size_kurtosis,Bearing1_4,False,0.9057214027674532
+포락선 신호 env_size_kurtosis,Bearing1_5,True,0.9991774668841015
+포락선 신호 env_size_kurtosis,Bearing1_6,True,0.8375054896794027
+포락선 신호 env_size_kurtosis,Bearing1_7,False,0.9971617674769172
+포락선 신호 env_size_kurtosis,Bearing2_1,False,0.8010633584404075
+포락선 신호 env_size_kurtosis,Bearing2_2,False,0.924749908343372
+포락선 신호 env_size_kurtosis,Bearing2_3,True,0.352638204807763
+포락선 신호 env_size_kurtosis,Bearing2_4,True,0.6411531938948558
+포락선 신호 env_size_kurtosis,Bearing2_5,False,0.7691895204535009
+포락선 신호 env_size_kurtosis,Bearing2_6,True,0.8677698731828023
+포락선 신호 env_size_kurtosis,Bearing2_7,True,0.7061683801055849
+포락선 신호 env_size_kurtosis,Bearing3_1,True,0.6446340068623713
+포락선 신호 env_size_kurtosis,Bearing3_2,False,0.8239997316216761
+포락선 신호 env_size_kurtosis,Bearing3_3,False,0.7875709031976563
+포락선 신호 env_growth_periodic,Bearing1_1,False,0.6044272260700583
+포락선 신호 env_growth_periodic,Bearing1_2,False,0.7737470725995317
+포락선 신호 env_growth_periodic,Bearing1_3,False,0.47038915831126715
+포락선 신호 env_growth_periodic,Bearing1_4,False,0.5210297742478187
+포락선 신호 env_growth_periodic,Bearing1_5,True,0.6859568563499557
+포락선 신호 env_growth_periodic,Bearing1_6,True,0.6968185057992613
+포락선 신호 env_growth_periodic,Bearing1_7,False,0.6774857106965644
+포락선 신호 env_growth_periodic,Bearing2_1,False,0.7106557377049181
+포락선 신호 env_growth_periodic,Bearing2_2,False,0.7597025087728486
+포락선 신호 env_growth_periodic,Bearing2_3,True,0.6186962434757038
+포락선 신호 env_growth_periodic,Bearing2_4,True,0.7549180327868853
+포락선 신호 env_growth_periodic,Bearing2_5,False,0.3178527654358817
+포락선 신호 env_growth_periodic,Bearing2_6,True,0.7803587998762759
+포락선 신호 env_growth_periodic,Bearing2_7,True,0.29285912753542653
+포락선 신호 env_growth_periodic,Bearing3_1,True,0.831133244376668
+포락선 신호 env_growth_periodic,Bearing3_2,False,0.7929796703419587
+포락선 신호 env_growth_periodic,Bearing3_3,False,0.46799227077229943
+포락선 신호 env_growth_kurtosis,Bearing1_1,False,0.5958163087348648
+포락선 신호 env_growth_kurtosis,Bearing1_2,False,0.5661358313817331
+포락선 신호 env_growth_kurtosis,Bearing1_3,False,0.3690607241676832
+포락선 신호 env_growth_kurtosis,Bearing1_4,False,0.7541440066773609
+포락선 신호 env_growth_kurtosis,Bearing1_5,True,0.7865133178840156
+포락선 신호 env_growth_kurtosis,Bearing1_6,True,0.6941438619984592
+포락선 신호 env_growth_kurtosis,Bearing1_7,False,0.6471484203253564
+포락선 신호 env_growth_kurtosis,Bearing2_1,False,0.3733274257864422
+포락선 신호 env_growth_kurtosis,Bearing2_2,False,0.7391059550620646
+포락선 신호 env_growth_kurtosis,Bearing2_3,True,0.5880090788796588
+포락선 신호 env_growth_kurtosis,Bearing2_4,True,0.6921141888072357
+포락선 신호 env_growth_kurtosis,Bearing2_5,False,0.716799448444921
+포락선 신호 env_growth_kurtosis,Bearing2_6,True,0.7326012991030003
+포락선 신호 env_growth_kurtosis,Bearing2_7,True,0.554737427063073
+포락선 신호 env_growth_kurtosis,Bearing3_1,True,0.5991231414410979
+포락선 신호 env_growth_kurtosis,Bearing3_2,False,0.6405687383982287
+포락선 신호 env_growth_kurtosis,Bearing3_3,False,0.3087951131334538
+"0 FFT, 학습 안에서 고름",Bearing1_1,False,0.9786798046738752
+"0 FFT, 학습 안에서 고름",Bearing1_2,False,0.8497189695550351
+"0 FFT, 학습 안에서 고름",Bearing1_3,False,0.9506114069798577
+"0 FFT, 학습 안에서 고름",Bearing1_4,False,0.8795075446352884
+"0 FFT, 학습 안에서 고름",Bearing1_5,True,0.997675449889852
+"0 FFT, 학습 안에서 고름",Bearing1_6,True,0.9286953641907313
+"0 FFT, 학습 안에서 고름",Bearing1_7,False,0.9804660511274418
+"0 FFT, 학습 안에서 고름",Bearing2_1,False,0.7402525476295967
+"0 FFT, 학습 안에서 고름",Bearing2_2,False,0.8798512543864242
+"0 FFT, 학습 안에서 고름",Bearing2_3,True,0.6288410644710726
+"0 FFT, 학습 안에서 고름",Bearing2_4,True,0.5059779536461277
+"0 FFT, 학습 안에서 고름",Bearing2_5,False,0.6972652060671058
+"0 FFT, 학습 안에서 고름",Bearing2_6,True,0.8487008969996906
+"0 FFT, 학습 안에서 고름",Bearing2_7,True,0.8249513753820505
+"0 FFT, 학습 안에서 고름",Bearing3_1,True,0.5612371330537552
+"0 FFT, 학습 안에서 고름",Bearing3_2,False,0.9455527475230916
+"0 FFT, 학습 안에서 고름",Bearing3_3,False,0.7761640590911925
