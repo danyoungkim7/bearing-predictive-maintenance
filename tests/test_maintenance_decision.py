@@ -65,3 +65,14 @@ def test_threshold_cut_matches_penalty_ratio():
         p = 1 / (1 + np.exp(safe_cut(w)))
         assert p == pytest.approx(1 / (1 + w))
         assert w * p == pytest.approx(1 - p)
+
+
+def test_sigmoid_calibration_recovers_probability_and_rejects_reversed_signal():
+    from scripts.maintenance_decision_abstain import fit_sigmoid
+    rng = np.random.default_rng(0)
+    s = rng.normal(0, 2, 20000)
+    y = (rng.uniform(size=len(s)) < 1 / (1 + np.exp(0.5 * s + 2))).astype(int)   # 실제 확률
+    f = fit_sigmoid(s, y, np.ones(len(s)))
+    assert f(np.array([0.0]))[0] == pytest.approx(1 / (1 + np.exp(2)), abs=0.02)
+    g = fit_sigmoid(-s, y, np.ones(len(s)))
+    assert np.allclose(g(np.array([-3.0, 3.0])), y.mean())
