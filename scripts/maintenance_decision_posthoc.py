@@ -4,9 +4,15 @@
 - 가동 시간을 뺀 입력 37개로 01-C 선형과 02 선형을 다시 학습한다.
 - 가동 시간은 그대로 두고 Bearing2_7을 학습과 평가에서 모두 빼 본다.
 
-실행: python -m scripts.maintenance_decision_posthoc
-결과: results/23_maintenance_decision/posthoc_T10.csv
+EXP 03 사후 분석 (exp03): 임계값을 미리 정해 두면 Bearing2_7 하나에 덜 끌려가는가?
+- C(일반 학습 + 고정 임계값)를 17개로 했을 때와 Bearing2_7을 뺐을 때 비교하고, 고장 확률의 분포를 본다.
+
+실행: python -m scripts.maintenance_decision_posthoc [exp03]
+결과: results/23_maintenance_decision/posthoc_T10.csv, posthoc_exp03_T10.csv
 """
+import sys
+
+import numpy as np
 import pandas as pd
 
 from scripts.maintenance_decision import (ALPHAS, OUT, auc, bootstrap, choose_alpha, decide, load_all, make_linear,
@@ -45,5 +51,22 @@ def main():
     print(out.filter(like='minus').dropna().to_string())
 
 
+def exp03():
+    from scripts.maintenance_decision_loss import safe_cut, weighted_gbm, weighted_linear
+    full = load_all()
+    rows = []
+    for v, data in {'17개': full, 'Bearing2_7 제외': {b: d for b, d in full.items() if b != 'Bearing2_7'}}.items():
+        for kind, s in (('선형', weighted_linear(data, T, 1, 3)[0]), ('GBM', weighted_gbm(data, T, 1, 3))):
+            far = np.concatenate([1 / (1 + np.exp(s[b][data[b]['left'] > 60])) for b in s])   # 고장이 60분 넘게 남은 시점
+            for w in (20, 10):
+                post = {b: s[b] >= safe_cut(w) for b in s}
+                rows.append({'variant': v, 'model': f'C 임계값 {w}배 ({kind})', **summarize(per_bearing(post, data, T)),
+                             **simulate(post, data, T), 'p_far_q10': np.quantile(far, .1),
+                             'p_far_median': np.median(far), 'p_far_q90': np.quantile(far, .9)})
+    out = pd.DataFrame(rows)
+    out.to_csv(OUT / 'posthoc_exp03_T10.csv', index=False)
+    print(out.round(3).drop(columns=['false_alarm', 'prevented']).to_string())
+
+
 if __name__ == '__main__':
-    main()
+    exp03() if sys.argv[1:] == ['exp03'] else main()
