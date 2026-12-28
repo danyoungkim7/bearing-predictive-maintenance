@@ -76,3 +76,11 @@ def test_sigmoid_calibration_recovers_probability_and_rejects_reversed_signal():
     assert f(np.array([0.0]))[0] == pytest.approx(1 / (1 + np.exp(2)), abs=0.02)
     g = fit_sigmoid(-s, y, np.ones(len(s)))
     assert np.allclose(g(np.array([-3.0, 3.0])), y.mean())
+
+
+def test_sae_features_use_only_past_and_own_baseline():
+    from scripts.maintenance_decision_sae import sae_features
+    hi = np.random.default_rng(0).uniform(1, 2, 300)
+    full = sae_features(hi)
+    np.testing.assert_allclose(full[:200], sae_features(hi[:200]))
+    np.testing.assert_allclose(full, sae_features(hi * 7), atol=1e-9)      # 크기 단위와 무관
