@@ -1,0 +1,56 @@
+{
+ "rul_error_min": {
+  "01-B 기존 RUL + 여유": {
+   "after_micro": 27.329343854311233,
+   "after_macro": 13.7692616054846
+  },
+  "01-C 새 RUL (선형)": {
+   "after_micro": 22.49626912412513,
+   "after_macro": 12.546456662771694,
+   "all_macro": 79.96262506848258
+  },
+  "01-C 새 RUL (GBM)": {
+   "after_micro": 27.665841638222016,
+   "after_macro": 14.48886235947984,
+   "all_macro": 76.2383853944431
+  }
+ },
+ "alpha": {
+  "Bearing1_1": 3000,
+  "Bearing1_2": 3000,
+  "Bearing1_3": 30000,
+  "Bearing1_4": 30000,
+  "Bearing1_5": 30000,
+  "Bearing1_6": 30000,
+  "Bearing1_7": 30000,
+  "Bearing2_1": 3000,
+  "Bearing2_2": 3000,
+  "Bearing2_3": 30000,
+  "Bearing2_4": 30000,
+  "Bearing2_5": 30000,
+  "Bearing2_6": 30000,
+  "Bearing2_7": 30000,
+  "Bearing3_1": 30000,
+  "Bearing3_2": 30000,
+  "Bearing3_3": 30000
+ },
+ "fpt": {
+  "Bearing1_1": 2143,
+  "Bearing1_2": 841,
+  "Bearing1_3": 1763,
+  "Bearing1_4": 1102,
+  "Bearing1_5": 2460,
+  "Bearing1_6": 2443,
+  "Bearing1_7": 2225,
+  "Bearing2_1": 900,
+  "Bearing2_2": 420,
+  "Bearing2_3": null,
+  "Bearing2_4": null,
+  "Bearing2_5": null,
+  "Bearing2_6": null,
+  "Bearing2_7": null,
+  "Bearing3_1": 507,
+  "Bearing3_2": 1632,
+  "Bearing3_3": 373
+ }
+}
