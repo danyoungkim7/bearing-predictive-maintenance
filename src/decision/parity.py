@@ -38,7 +38,7 @@ def compare(records, features, rule=None):
 
 
 class FaultyPipeline(OnlinePipeline):
-    """모의 오류: 실시간 경로의 한 단계 결과를 아주 조금(기본 1조분의 1) 바꾼다. 점검 기능 확인용이다."""
+    """테스트용 오류: 실시간 경로의 한 단계 결과를 아주 조금(기본 1조분의 1) 바꾼다. 비교 기능이 단계를 제대로 찾는지 볼 때 쓴다."""
 
     def __init__(self, stage, size=1e-12, rule=None):
         if stage not in STAGES:

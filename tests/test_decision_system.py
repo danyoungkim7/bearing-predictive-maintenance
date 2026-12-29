@@ -182,7 +182,7 @@ def test_full_replay_through_api(client, tmp_path, bearing):
     assert report['match'] and report['simulated_fault'] is None
     drill = restarted.post(f'/sessions/{sid}/parity', params={'fault': 'growth'}).json()
     assert drill['first_bad_stage'] == 'growth' and drill['simulated_fault'] == 'growth'
-    assert restarted.post(f'/sessions/{sid}/parity').json()['match']        # 모의 오류는 저장된 값을 건드리지 않는다
+    assert restarted.post(f'/sessions/{sid}/parity').json()['match']        # 테스트용 오류는 저장된 값을 건드리지 않는다
 
 
 def test_api_errors_and_delete(client):

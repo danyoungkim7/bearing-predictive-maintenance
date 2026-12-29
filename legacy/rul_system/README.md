@@ -1,13 +1,11 @@
 # 예전 시스템: 경보 이후 잔여수명 예측
 
-2026년 12월까지 쓰던 시스템입니다. "고장까지 몇 분 남았는가"를 보여주는 화면은 외부 데이터(XJTU-SY)에서 맞지 않아
-더 쓰지 않습니다. 지금 시스템은 저장소 첫 화면의 README에 있습니다.
-
-지우지 않고 남긴 이유는 배치·실시간 불일치를 발견하고 고친 기록이기 때문입니다.
+RMS 경보가 울린 뒤 남은 수명을 예측하던 시스템입니다. 외부 데이터(XJTU-SY)에서 예측이 맞지 않아 정비 판단 시스템으로 바꿨습니다.
+배치·실시간 불일치를 찾고 고친 기록이라 남겨 둡니다.
 
 - 발견과 원인 확인: `16_deployment_preparation.ipynb`
 - 고친 뒤의 코드: `inference.py`, 일치 테스트: `test_integration.py`
-- 다시 만들어 보기: `python -m scripts.legacy_skew_repro`
+- 재현: `python -m scripts.legacy_skew_repro`
 
 실행 (프로젝트 루트, `checkpoints/final/` 모델 필요):
 

@@ -19,7 +19,7 @@ from .rule import HORIZON_MIN, load_rule
 from .store import Store
 
 RESULTS = RESULTS_PATH / '24_decision_system'
-NOTICE = '과거 기록을 재생하는 프로토타입입니다. 외부 검증에서 정비 연기율이 40%로 목표 50%에 못 미쳤습니다.'
+NOTICE = '과거 기록을 재생하는 프로토타입입니다. 외부 검증 연기율은 40%로 목표 50%에 못 미쳤습니다.'
 
 
 class StartRequest(BaseModel):
@@ -99,7 +99,7 @@ def create_app(db_path=None):
     def parity(session_id: str, fault: Literal[STAGES] | None = None):
         """저장된 실시간 값과, 기록을 처음부터 다시 읽어 한 번에 계산한 배치 값을 비교한다.
 
-        fault를 주면 그 단계에 1조분의 1 크기의 모의 오류를 넣은 실시간 계산을 새로 돌려 비교한다. 저장된 값은 바뀌지 않는다.
+        fault를 주면 그 단계에 1조분의 1 크기의 테스트용 오류를 넣은 실시간 계산을 새로 돌려 비교한다. 저장된 값은 바뀌지 않는다.
         """
         b = find(session_id)
         records = store.records(session_id)

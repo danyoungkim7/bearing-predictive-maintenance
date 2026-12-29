@@ -111,7 +111,7 @@ class OnlinePipeline:
         return p
 
     def _stage(self, name, table):
-        """단계 결과가 지나가는 곳. parity.py의 모의 오류가 여기를 바꿔 끼운다."""
+        """parity.py에서 테스트용 오류를 넣을 때 덮어쓴다."""
         return table
 
     def update(self, features):
