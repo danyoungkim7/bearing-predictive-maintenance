@@ -12,6 +12,9 @@ FEMTO-ST 베어링 진동 데이터를 활용한 제조 AI 예지보전 프로�
 실시간 추론 엔진, FastAPI 백엔드,
 Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 
+이후 "경보를 기다리지 않고, 다음 정비까지 교체를 미뤄도 되는지"를
+판단하는 후속 연구를 진행했습니다(3.7절).
+
 ## 1. Project Overview
 
 | 항목 | 내용 |
@@ -26,7 +29,7 @@ Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 | 잔여수명 예측 | Histogram Gradient Boosting |
 | 검증 방식 | Leave-One-Bearing-Out, XJTU-SY 독립 테스트 |
 | 서비스 | FastAPI + Streamlit + Plotly, Docker Compose |
-| 자동화 테스트 | 75/75 Passed |
+| 자동화 테스트 | 시스템·실험 75개, 정비 판단 연구 27개 통과 |
 
 ## 2. System Architecture
 
@@ -195,11 +198,72 @@ README의 RUL 수치(27.3분, 21.4분)는 FEMTO 안에서만 성립합니다. 17
 | 3.0 | 5/17 | 0 | 10/13 | 0/7 |
 
 - FEMTO에서는 1.6~2.3 사이에서 탐지 12~13개가 유지되고 이른 경보가 없습니다. 2.4부터 탐지가 빠르게 줄어듭니다. 채택한 2.0은 이 안정 구간 안에 있습니다.
-- XJTU-SY는 1.4~3.0에서 탐지 10~11개로 임계값에 덜 민감합니다. 1.2~1.3에서는 초기 구간 경보가 2건 생깁니다.
+- XJTU-SY는 1.4~3.0에서 탐지 10~11개로 임계값에 덜 민감합니다. 초기 구간 경보는 1.2~1.3에서 2건, 1.4에서 1건 생깁니다.
 - 선행 시간 중앙값은 탐지된 베어링 구성에 따라 크게 출렁여서(FEMTO 2.4 → 2.5에서 5.1분 → 29.8분), "10분 이상 전 경보" 개수와 함께 읽어야 합니다.
 - 초기 구간 경보를 "뒤에 60회 이상 기록이 남은 베어링"에서만 세는 조건은 첫 실행 결과를 본 뒤 추가했습니다. 수명이 170분보다 짧은 XJTU 베어링 4개에서는 이 구간이 곧 고장 직전이라, 정상 경보가 오경보로 세어졌기 때문입니다.
 
 ![alarm sweep](results/22_alarm_sweep/alarm_sweep.png)
+
+### 3.7 정비 판단 연구: 다음 정비까지 미뤄도 되는가 (23번)
+
+RMS 경보는 17개 중 12개에서만 울렸고, 그중 7개는 고장 10분 전을 넘겨 울렸습니다.
+그래서 "고장까지 몇 분 남았는가" 대신 "10분 뒤 정비까지 미뤄도 되는가"를 매 시점 판단하는 문제로 바꿨습니다.
+배포 시스템에는 넣지 않은 오프라인 실험입니다.
+
+- 정비 연기율: 전체 시점 중 "미룸"으로 판단한 비율
+- 고장 위험: 미룬 시점 중 10분 안에 고장 난 비율
+- 성공 기준: 연기율 50% 이상이면서, 고장 위험이 항상 미룰 때의 절반 이하
+- 모든 비율은 베어링마다 같은 비중으로 평균합니다.
+
+**FEMTO 17개 (베어링을 하나씩 빼고 평가, 항상 미룰 때 위험 9.2%)**
+
+| 방법 | 정비 연기율 | 고장 위험 |
+|---|---:|---:|
+| 기존 시스템 (RMS 경보 + GBM) | 96% | 8.1% |
+| Logistic Regression (특징 38개) | 6% | 48.5% |
+| FFT 특징 하나 (가장 크게 늘어난 대역) | 85% | 5.7% |
+
+성공 기준(4.6% 이하)을 넘은 방법은 없었습니다. FFT 특징과 임계값은 평가 베어링을 뺀 16개에서 골랐습니다.
+
+**학습하면 AUC가 떨어진 이유**
+
+FFT 특징 하나로 Logistic Regression을 학습하자, 17개 베어링을 합친 AUC가 0.792에서 0.415로 떨어졌습니다.
+베어링 하나씩 뺀 모델 17개는 학습 데이터의 고장 비율이 서로 달라 점수 기준도 달랐는데, 그 점수를 그대로 합친 것이 원인이었습니다.
+
+| 점수 기준을 맞춘 방법 | 합친 AUC |
+|---|---:|
+| 보정 전 | 0.415 |
+| 비교할 두 베어링을 모두 뺀 같은 모델로 채점 | 0.770 |
+| 점수에서 학습 고장 비율의 영향을 제거 | 0.780 |
+| 고장·정상을 반반으로 맞춰 재학습 | 0.566 |
+
+0.780은 평가 방법을 바로잡은 값이며 모델 성능이 오른 것은 아닙니다.
+특징 38개 모델에서는 같은 보정으로 하락분의 37%만 회복되어 다른 원인이 남아 있습니다.
+
+**고장 10분 전에 신호가 있었는가**
+
+7개 베어링은 고장 10분 전까지 RMS와 FFT에 뚜렷한 변화가 없었습니다.
+특징을 만들면서 초기 충격 신호를 버렸는지 원본 파형의 포락선으로 확인했습니다.
+
+- 고장 10~20분 전에 새로 잡힌 베어링은 7개 중 0개였습니다.
+- 같은 파형에 인공 결함 충격을 넣으면 RMS가 5% 커지는 크기에서 5개, 10%에서 7개 모두 잡혔습니다.
+- 10초마다 0.1초만 측정한 데이터이므로, 신호가 없었다고 확정할 수는 없습니다.
+
+**외부 검증: XJTU-SY 13개 (항상 미룰 때 위험 27.6%)**
+
+FEMTO에서 규칙과 임계값을 고정하고 XJTU-SY에 한 번만 적용했습니다.
+
+| 방법 | 정비 연기율 | 고장 위험 | 위험비 |
+|---|---:|---:|---:|
+| 가동 시간 | 54% | 48.9% | 1.77 |
+| **FFT 특징 하나 (주 검증)** | **40%** | **8.0%** | **0.29** |
+| GBM (증가량 특징 19개) | 36% | 5.4% | 0.19 |
+
+위험은 낮아졌지만 연기율이 50%에 못 미쳐 **실패**로 기록했습니다.
+베어링이 13개뿐이고 FFT 위험비의 95% 구간도 0~0.79로 넓습니다.
+
+규칙은 각 스크립트 맨 위에, 전체 수치는 `results/23_maintenance_decision/`에 있습니다.
+결과를 본 뒤 추가한 분석은 파일 이름에 `posthoc`을 붙이거나 스크립트 설명에 적었습니다.
 
 ## 4. Engineering Challenges
 
@@ -350,7 +414,7 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 
 ### Automated Test Results
 
-**75 passed, 0 failed, 0 skipped**
+**시스템·실험(01~22번): 75 passed, 0 failed, 0 skipped**
 
 | 검증 항목 | 테스트 수 |
 |---|---:|
@@ -367,6 +431,8 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 | 경보 임계값 sweep (22번) | 2 |
 | 합계 | 75 |
 
+**정비 판단 연구(23번): 27 passed** (원본 데이터 없이 실행 가능)
+
 - 17개 베어링에서 총 51개 원본 측정값의
   전처리 결과 일치 확인
 - Bearing1_1 및 Bearing2_7의 전체 3,033개
@@ -376,12 +442,8 @@ SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
 - 경보 발생 및 미발생 시나리오 검증
 - API 세션 생성, 삭제 및 독립성 검증
 
-테스트 환경: Windows, Python 3.11.9, pytest 9.2.0
-
-실행 시간: 약 3분 15초 (테스트를 5개 묶음으로 나눠 동시 실행)
-
-Starlette 테스트 클라이언트 관련 deprecation warning이
-1건 발생했으나 테스트는 모두 통과했습니다.
+75개 테스트 환경: Windows, Python 3.11.9, pytest 9.2.0
+(테스트를 5개 묶음으로 나눠 동시 실행, 약 3분 15초)
 
 테스트 통과는 소프트웨어 동작의 검증이며,
 예측 정확도 또는 실제 산업 현장 신뢰성을 보장하지 않습니다.
@@ -389,7 +451,7 @@ Starlette 테스트 클라이언트 관련 deprecation warning이
 ## 8. Repository Structure
 
 ```text
-bearing_rul/
+bearing-predictive-maintenance/
 ├── 01~07_*.ipynb
 ├── 08~09_*.ipynb              # 초기 탐색: CNN 사전학습, DANN (최종 모델 미채택)
 ├── 10~15_*.ipynb
@@ -412,14 +474,18 @@ bearing_rul/
 │   ├── feature_ablation.py        # 19번
 │   ├── condition_split.py         # 20번
 │   ├── xjtu.py                    # 21번
-│   └── alarm_threshold_sweep.py   # 22번
-├── results/                       # 17~22번 결과
+│   ├── alarm_threshold_sweep.py   # 22번
+│   ├── maintenance_decision*.py   # 23번 정비 판단 연구
+│   └── envelope_check.py          # 23번 포락선 분석
+├── results/                       # 17~23번 결과
 ├── tests/
 │   ├── test_alarm.py
 │   ├── test_metrics.py
 │   ├── test_feature_ablation.py
 │   ├── test_xjtu.py
 │   ├── test_alarm_sweep.py
+│   ├── test_maintenance_*.py
+│   ├── test_envelope_check.py
 │   └── test_integration.py
 ├── dashboard.py
 ├── Dockerfile
@@ -454,6 +520,7 @@ bearing_rul/
 | 20 | 운전조건 간 일반화 (LOCO) |
 | 21 | XJTU-SY 독립 테스트 |
 | 22 | 경보 임계값 민감도 (스크립트, 사후 분석) |
+| 23 | 정비 판단 연구: 고장 위험 예측, 평가 방법 점검, 포락선 분석, XJTU-SY 검증 (스크립트) |
 
 ## 9. Getting Started
 
@@ -462,6 +529,8 @@ bearing_rul/
 Python 3.11 / Windows 기준
 
 ```cmd
+git clone https://github.com/danyoungkim7/bearing-predictive-maintenance.git
+cd bearing-predictive-maintenance
 python -m venv .venv
 .venv\Scripts\activate
 python -m pip install -r requirements.txt
@@ -486,11 +555,30 @@ checkpoints/final/
 └── final_sae.pt
 ```
 
-원본 데이터, 학습된 모델, 이전 실험 백업 파일은
-Git 저장소에 포함되지 않습니다.
+원본 데이터와 학습된 모델은 Git 저장소에 포함되지 않습니다.
 
 16번 노트북에는 `src/`와 `dashboard.py`를 작성하는 셀이 포함되어
 있으므로 전체 셀을 일괄 실행하지 않습니다.
+
+### Reproduce Experiments
+
+17~23번 실험은 먼저 15번 노트북의 34-2절까지 실행해
+양축 특징(`data/processed/raw_dual_axis_v1/`)을 만들어야 합니다.
+모든 명령은 프로젝트 루트에서 실행합니다.
+
+| 번호 | 명령 | 추가로 필요한 것 |
+|---|---|---|
+| 17 | `python -m scripts.fpt_cnn_lstm_lobo {fpt\|max50} {seed}` | |
+| 18 | `python -m scripts.fpt_cnn_lstm_quantile {seed}` | |
+| 19 | `python -m scripts.feature_ablation {variant} {seed}` | |
+| 20 | `python -m scripts.condition_split {full\|h14} {seed}` | |
+| 21 | `python -m scripts.xjtu features` → `gbm` → `cnn {seed}` | XJTU-SY 원본, 배포 GBM |
+| 22 | `python -m scripts.alarm_threshold_sweep` | 06번 산출물, 21번 특징(선택) |
+| 23 | `python -m scripts.maintenance_decision exp01` → `exp02` | 06번 산출물 |
+
+XJTU-SY는 [공식 저장소](https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets)의 안내에 따라 받아
+`data/XJTU-SY_Bearing_Datasets/`에 풉니다.
+23번의 나머지 스크립트는 `exp01`, `exp02`의 중간 결과를 사용하며, 실행 방법은 각 파일 맨 위에 있습니다.
 
 ### Run with Docker Compose
 
@@ -556,6 +644,7 @@ python -m pytest tests -v -rs
 - 일부 베어링은 기록 종료가 실제 물리적 고장인지 불분명합니다.
 - 최종 모델은 수평축 히스토그램 및 정규화 FFT를 사용합니다.
 - 추론 세션은 메모리에 저장되며 영구 저장 구조는 없습니다.
+- 정비 판단 연구의 FFT 규칙은 외부 데이터에서 연기율 40%로 목표(50%)에 못 미쳐 배포하지 않았습니다.
 - 실시간 추론의 이력 기반 이동평균 연산 최적화가 필요합니다.
 - Docker Compose로 로컬 실행은 확인했습니다. 실제 센서 연동과 운영 환경 검증은 후속 과제입니다.
 
