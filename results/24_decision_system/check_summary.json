@@ -1,0 +1,34 @@
+{
+  "environment": {
+    "system": "Linux",
+    "python": "3.11.18",
+    "numpy": "2.4.6",
+    "pandas": "3.1.1"
+  },
+  "bearings": 32,
+  "measurements": 34105,
+  "decisions": 30711,
+  "parity_all_match": true,
+  "parity_decision_mismatched": 0,
+  "feature_max_diff": 2.842170943040401e-14,
+  "research_max_diff": 1.3322676295501878e-15,
+  "research_decision_mismatched": 0,
+  "research_mismatched_without_tolerance": 1,
+  "nearest_gap_except_tie": 5.960323424814007e-06,
+  "FEMTO-ST": {
+    "bearings": 17,
+    "postponed": 0.8368190447691481,
+    "risk": 0.04579180114844458,
+    "always_postpone_risk": 0.09221737242202273,
+    "frozen_in_2026_12_28": {
+      "postponed": 0.8368190447691483,
+      "risk": 0.045791801148444576
+    }
+  },
+  "XJTU-SY": {
+    "bearings": 13,
+    "postponed": 0.39980890084532794,
+    "risk": 0.08016650450631556,
+    "always_postpone_risk": 0.2757989432043981
+  }
+}

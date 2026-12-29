@@ -1,19 +1,14 @@
 # Bearing Predictive Maintenance System
 
-> 진동 센서 기반 설비 상태 모니터링, 이상 경보 및
-> 잔여수명(RUL) 예측 시스템
+> 진동을 보고 "10분 뒤 정비까지 교체를 미뤄도 되는가"를
+> 매 측정마다 판단하는 시스템
 
 FEMTO-ST 베어링 진동 데이터를 활용한 제조 AI 예지보전 프로젝트입니다.
 
-수명 전체를 예측하는 기존 접근법의 한계를 분석하고,
-이상 경보 이후에 잔여수명을 예측하는 조건부 추론 구조를 설계했습니다.
+처음에는 고장까지 남은 시간(RUL)을 예측했습니다. 외부 데이터에서 맞지 않았고, 경보가 늦거나 울리지 않는
+베어링도 많아서 문제를 "다음 정비까지 미뤄도 되는가"로 바꿨습니다(3.7절).
 
-데이터 전처리, 모델 개발 및 검증부터
-실시간 추론 엔진, FastAPI 백엔드,
-Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
-
-이후 "경보를 기다리지 않고, 다음 정비까지 교체를 미뤄도 되는지"를
-판단하는 후속 연구를 진행했습니다(3.7절).
+지금 시스템은 이 판단을 실시간으로 보여주고, 배치와 실시간이 같은 답을 내는지 단계별로 점검합니다.
 
 ## 1. Project Overview
 
@@ -24,36 +19,39 @@ Streamlit 산업용 모니터링 대시보드까지 구현했습니다.
 | 원본 데이터 | 진동 측정 파일 24,889개 |
 | 샘플링 주파수 | 25.6 kHz |
 | 측정 간격 | 10초 |
-| 상태 모니터링 | SAE 기반 Health Indicator |
-| 이상 탐지 | 지속 조건 기반 RMS 경보 |
-| 잔여수명 예측 | Histogram Gradient Boosting |
+| 정비 판단 | 고정한 FFT 규칙 (16개 대역 중 최대 증가 1.51배 이하이면 미룸) |
+| 이전 연구 | RMS 경보, SAE, GBM·CNN-LSTM 잔여수명 예측 (3.1~3.6절) |
 | 검증 방식 | Leave-One-Bearing-Out, XJTU-SY 독립 테스트 |
-| 서비스 | FastAPI + Streamlit + Plotly, Docker Compose |
-| 자동화 테스트 | 시스템·실험 75개, 정비 판단 연구 27개 통과 |
+| 서비스 | FastAPI + SQLite + Streamlit + Plotly, Docker Compose |
+| 자동화 테스트 | 179개 통과 (정비 판단 시스템 77, 이전 연구 79, 예전 시스템 23) |
 
 ## 2. System Architecture
 
 ```mermaid
 flowchart TD
-    A[Raw Vibration CSV] --> B[Sensor Replay Simulator]
-    B --> C[Signal Preprocessing]
-    C --> D[Histogram and FFT]
-    D --> E[SAE Health Indicator]
-    D --> F[13 Vibration Features]
-    F --> G[Baseline Normalization]
-    G --> H[RMS Alarm Monitor]
-    H --> I{Alarm Detected}
-    I -->|No| J[Monitoring - RUL Unavailable]
-    I -->|Yes| K[40-dimensional Features]
-    K --> L[GBM RUL Prediction]
-    E --> M[FastAPI]
-    J --> M
-    L --> M
-    M --> N[Streamlit Dashboard]
+    A[과거 진동 기록] --> B[측정 순서대로 재생]
+    B --> C[FFT 특징]
+    C --> D
+    subgraph D[배치와 실시간이 같이 쓰는 계산 함수]
+        direction LR
+        D1[대역 에너지 로그] --> D2[정상 대비] --> D3[이동 중앙값] --> D4[30회 전 대비 증가량] --> D5[점수]
+    end
+    D --> E{최대 증가가 1.51배 이하인가}
+    E -->|예| F[10분 뒤 정비까지 미룸]
+    E -->|아니오| G[교체]
+    D --> H[(단계별 값 저장, SQLite)]
+    H --> I[배치로 다시 계산해 단계별 비교]
+    F --> J[FastAPI + Streamlit]
+    G --> J
+    I --> J
 ```
 
-과거 센서 데이터를 시간 순서대로 공급하는 재생형
-프로토타입입니다. 실제 제조 설비와 연결된 서비스는 아닙니다.
+- 설비마다 처음 110회 측정으로 정상 기준을 잡고, 그 뒤 매 측정마다 **미룸 / 교체**와 이유를 보여줍니다.
+- 규칙은 23번 연구에서 고정한 FFT 규칙 그대로입니다. 시스템을 만들면서 새로 맞춘 값은 없습니다.
+- 과거 기록을 재생하는 프로토타입이며 실제 설비와 연결되어 있지 않습니다.
+- 외부 검증에서 정비 연기율이 40%로 목표 50%에 못 미쳤고, 이 사실을 화면에도 표시합니다.
+
+예전 시스템(RMS 경보 + 잔여수명 예측)은 [`legacy/rul_system/`](legacy/rul_system/)에 있습니다.
 
 ## 3. Key Results
 
@@ -208,7 +206,7 @@ README의 RUL 수치(27.3분, 21.4분)는 FEMTO 안에서만 성립합니다. 17
 
 RMS 경보는 17개 중 12개에서만 울렸고, 그중 7개는 고장 10분 전을 넘겨 울렸습니다.
 그래서 "고장까지 몇 분 남았는가" 대신 "10분 뒤 정비까지 미뤄도 되는가"를 매 시점 판단하는 문제로 바꿨습니다.
-배포 시스템에는 넣지 않은 오프라인 실험입니다.
+여기서 고정한 FFT 규칙을 지금 시스템이 그대로 씁니다.
 
 - 정비 연기율: 전체 시점 중 "미룸"으로 판단한 비율
 - 고장 위험: 미룬 시점 중 10분 안에 고장 난 비율
@@ -322,7 +320,7 @@ SAE는 보조 상태 지표로만 남겼습니다.
 모델 복잡도 증가가 안정적인 성능 향상으로 이어지지 않아
 기존 GBM을 최종 배포 모델로 선정했습니다.
 
-### Challenge 05. Training-Serving Skew 해결
+### Challenge 05. 배치와 실시간의 예측이 다른 문제
 
 배치 학습 환경과 실시간 추론 환경에서
 동일한 특징을 사용했음에도 RUL 예측값이
@@ -339,114 +337,67 @@ SAE는 보조 상태 지표로만 남겼습니다.
 
 수정 후 배치 및 실시간 추론 결과의 일치를 검증했습니다.
 
-## 5. Final Inference Pipeline
+**다음 시스템에서는 처음부터 막기**
 
-### Signal Preprocessing
+예전 수정은 실시간 코드를 배치와 같은 방법으로 고친 것이라, 계산이 두 벌인 것은 그대로였습니다.
+새 시스템에서는 세 가지를 바꿨습니다.
 
-- 수평축 진동 신호 2,560개
-- +/-20g clipping 및 200-bin histogram
-- FFT 및 샘플별 스펙트럼 정규화
+1. **계산은 한 벌만**: 배치와 실시간이 `src/decision/pipeline.py`의 같은 함수를 씁니다. 배치는 기록 전체를, 실시간은 최근 40회만 넘깁니다.
+2. **단계별 기록**: FFT 특징부터 점수까지 6단계의 값을 저장하고, 원본을 다시 읽어 계산한 배치 값과 비교합니다. 완전히 같은 값만 통과합니다.
+3. **어디서 달라졌는지 표시**: 한 단계에 1조분의 1만큼의 모의 오류를 넣어도 처음 달라진 단계를 찾습니다.
 
-### Feature Engineering
+| 확인 (베어링 32개, 측정 34,105개) | 결과 |
+|---|---:|
+| 비교한 판단 | 30,711개 |
+| 배치와 실시간이 다른 판단 | 0개 |
+| 연구 코드(23번)와 다른 판단 | 0개 (처음 비교에서는 1개) |
 
-- RMS, Kurtosis, Peak, Crest Factor
-- Spectral Centroid
-- 8개 주파수 대역 비율
-- 총 13개 특징
+**새 시스템에서 찾은 문제: 임계값과 똑같은 점수**
 
-최종 RMS는 원본 신호의 직접 계산값이 아니라
-히스토그램 기반 근사값입니다.
+연구 코드와 처음 비교했을 때 판단 1개가 달랐습니다. 임계값을 고를 때 실제 점수 하나를 그대로 썼기 때문에,
+그 측정(Bearing3_2의 1252번째)은 점수가 4e-16만 달라져도 미룸과 교체가 바뀝니다.
+연구 때 저장한 특징 파일로 계산한 점수와 원본 CSV에서 다시 계산한 점수가 딱 그만큼 달랐습니다.
+임계값은 그대로 두고 1e-9 이내의 차이는 같은 값으로 보도록 했습니다.
+다음으로 가까운 점수는 6e-6 떨어져 있어 다른 판단은 바뀌지 않습니다.
 
-### Health Monitoring
+예전 불일치는 `scripts/legacy_skew_repro.py`로 다시 만들어 볼 수 있습니다.
+다른 예측의 개수는 실행 환경에 따라 조금 다릅니다(처음 발견한 Windows 48개, Linux 재현 45개, 최대 차이는 둘 다 49.6초).
 
-Stacked Autoencoder로 정상 추정 패턴을 학습하고,
-히스토그램 복원 오차를 Health Indicator로 사용합니다.
+## 5. 판단 과정
 
-HI는 보조 상태 지표이며 고장 확률이나
-보정된 위험도를 의미하지 않습니다.
+1. 수평·수직 진동 각 2,560개를 FFT해 1,600Hz 간격 8개 대역의 에너지를 구합니다(모두 16개).
+2. 로그를 취하고, 설비마다 10~109번째 측정의 중앙값을 빼서 정상 대비 값으로 바꿉니다.
+3. 최근 10회 이동 중앙값을 구하고 30회 전 값과 비교합니다.
+4. 가장 많이 커진 대역이 30회 전의 1.51배 이하이면 **미룸**, 넘으면 **교체**입니다.
 
-### Alarm Detection
+30회 전은 측정 횟수 기준입니다. FEMTO(10초 간격)에서는 5분 전, XJTU-SY(1분 간격)에서는 30분 전입니다.
 
-초기 RMS 중앙값을 기준으로 정규화하고,
-10개 측정값의 이동 중앙값이 임계값 2.0을
-10회 연속 초과하면 경보를 발생시킵니다.
+## 6. 화면
 
-### RUL Prediction
+| 화면 | 내용 |
+|---|---|
+| 설비 판단 | 미룸/교체와 이유, 증가량 그래프, 16개 대역, 기록 종료 후 확인 |
+| 계산 일치 점검 | 배치와 실시간의 단계별 비교, 모의 오류, 예전 불일치 재현 결과 |
+| 검증 결과 | 외부 검증 성적과 목표 미달, 전체 기록 일치 결과 |
 
-경보 이후에만 40차원 특징으로 GBM 추론을 수행합니다.
+![설비 판단](results/24_decision_system/screen_decision.png)
+![계산 일치 점검](results/24_decision_system/screen_parity.png)
 
-- 현재 특징: 13개
-- 최근 이동평균: 13개
-- 최근 변화량: 13개
-- 경보 이후 경과 시간: 1개
-
-학습 타깃에는 log1p 변환을 적용했습니다.
-잔여수명은 데이터 기록 종료까지 남은 시간으로 정의합니다.
-
-## 6. Monitoring Dashboard
-
-산업용 설비 모니터링을 고려한 다크 테마 대시보드입니다.
-
-- 17개 설비 선택 및 독립적인 추론 세션 관리
-- RPM 및 하중 정보 표시
-- 진동 RMS, RMS Ratio, SAE HI(정상 구간 대비 배율) 실시간 시각화
-- 경보 발생 시 RUL 예측 활성화, 재생 데이터 기준 실제 RUL을 함께 표시
-- **RUL 모델 선택**: 검증 모드(시연 설비를 학습에서 뺀 LOBO 모델, 기본값) / 배포 모델
-- **급등 감지(표시 전용)**: 순간 RMS가 정상의 4배 이상을 2회 연속 기록하면 주의 상태 표시
-- 센서 데이터 자동 재생, 일시정지, 초기화
-- FPT 및 주요 이벤트 이력 표시
-- 경보 미발생 상태의 RUL 미출력
-- 경보 없이 기록 종료 시 주의 메시지 표시
-
-경보가 발생하지 않았다는 사실을
-설비가 정상이라는 의미로 표시하지 않습니다.
-
-급등 감지는 지속 조건 경보가 놓치는 급격한 고장(Bearing2_7 등)을
-화면에서 "정상"처럼 보이지 않게 하려는 규칙입니다. 경보 확정·RUL 활성화·평가에는 쓰지 않습니다.
-17개 베어링을 본 뒤 정한 탐색적 기준이며, 정상 구간 오탐 0건, 경보 미탐지 5개 중 4개를
-기록 종료 0~1.2분 전에 표시합니다(정비 시간을 확보하는 조기 경보는 아님).
-
-배포 모델은 시연 베어링을 학습에 사용했으므로, 기본 시연은 해당 베어링을 뺀
-LOBO 모델로 추론합니다(`scripts/train_lobo_models.py`).
-SAE HI는 보조 지표이며 LOBO 대상이 아닙니다.
+재생하는 설비가 규칙을 만들 때 쓴 데이터(FEMTO)인지 아닌지(XJTU-SY)를 화면에 표시합니다.
+FEMTO 화면이 잘 맞아 보이는 것은 성능 근거가 아닙니다.
 
 ## 7. Software Validation
 
-### Automated Test Results
+**179 passed, 0 failed, 0 skipped** (Linux, Python 3.11.18, pytest 9.2.0, 여러 묶음으로 나눠 실행)
 
-**시스템·실험(01~22번): 75 passed, 0 failed, 0 skipped**
+| 묶음 | 테스트 수 | 확인하는 것 |
+|---|---:|---|
+| 정비 판단 시스템 `tests/test_decision_system.py` | 77 | 배치·실시간·연구 코드 일치, 미래 값을 쓰지 않는지, 재시작 후 이어지는지, 달라진 단계를 찾는지, API |
+| 이전 연구 `tests/` 나머지 | 79 | 경보 규칙, 지표, 01~23번 실험 규칙 |
+| 예전 시스템 `legacy/rul_system/` | 23 | 전처리·추론·API 일치 |
 
-| 검증 항목 | 테스트 수 |
-|---|---:|
-| RMS 경보 규칙 및 배치/온라인 일치 | 20 |
-| 급등 감지 규칙 및 배치/온라인 일치 | 19 |
-| 원본 CSV 및 전처리 일치 | 17 |
-| API 기본 기능 · 잘못된 모델 모드 거부 | 2 |
-| 추론 세션 독립성 | 1 |
-| End-to-End 추론 (배포 모델) | 2 |
-| End-to-End 추론 (LOBO 검증 모드) | 1 |
-| PHM 평가 지표 | 3 |
-| 특징 ablation · 운전조건 분리 실험 (19·20번) | 5 |
-| XJTU-SY 독립 테스트 실험 (21번) | 3 |
-| 경보 임계값 sweep (22번) | 2 |
-| 합계 | 75 |
-
-**정비 판단 연구(23번): 27 passed** (원본 데이터 없이 실행 가능)
-
-- 17개 베어링에서 총 51개 원본 측정값의
-  전처리 결과 일치 확인
-- Bearing1_1 및 Bearing2_7의 전체 3,033개
-  측정 시점에 대한 배치/실시간 추론 일치 확인
-  (RMS·RUL 허용 오차 1e-8 이하, HI 상대 오차 1e-4 이하)
-- LOBO 검증 모드의 실시간 RUL이 배치 LOBO 예측과 일치하는지 확인
-- 경보 발생 및 미발생 시나리오 검증
-- API 세션 생성, 삭제 및 독립성 검증
-
-75개 테스트 환경: Windows, Python 3.11.9, pytest 9.2.0
-(테스트를 5개 묶음으로 나눠 동시 실행, 약 3분 15초)
-
-테스트 통과는 소프트웨어 동작의 검증이며,
-예측 정확도 또는 실제 산업 현장 신뢰성을 보장하지 않습니다.
+테스트는 베어링마다 앞 600개 측정까지 확인하고, 전체 34,105개는 `scripts/decision_system_check.py`로 따로 비교합니다.
+테스트 통과는 계산이 맞게 돌아간다는 뜻이며, 판단이 정확하다는 뜻은 아닙니다.
 
 ## 8. Repository Structure
 
@@ -458,15 +409,14 @@ bearing-predictive-maintenance/
 ├── 16_deployment_preparation.ipynb
 ├── 17~21_*.ipynb              # 연구 실험 (사전 등록, 3.4~3.5절)
 ├── src/
-│   ├── config.py
-│   ├── features.py
-│   ├── alarm.py
-│   ├── rul.py
-│   ├── metrics.py
-│   ├── preprocessing.py
-│   ├── inference.py
-│   ├── simulator.py
-│   └── api.py
+│   ├── decision/                  # 정비 판단 시스템
+│   │   ├── rule.py                # 고정한 규칙
+│   │   ├── pipeline.py            # 배치·실시간 공통 계산
+│   │   ├── parity.py              # 단계별 비교
+│   │   ├── sources.py · store.py  # 기록 재생, SQLite 저장
+│   │   └── api.py · server.py
+│   └── *.py                       # 연구에서 쓰는 특징, 경보, RUL, 지표
+├── legacy/rul_system/             # 예전 잔여수명 예측 시스템
 ├── scripts/
 │   ├── train_lobo_models.py
 │   ├── fpt_cnn_lstm_lobo.py       # 17번
@@ -476,8 +426,10 @@ bearing-predictive-maintenance/
 │   ├── xjtu.py                    # 21번
 │   ├── alarm_threshold_sweep.py   # 22번
 │   ├── maintenance_decision*.py   # 23번 정비 판단 연구
-│   └── envelope_check.py          # 23번 포락선 분석
-├── results/                       # 17~23번 결과
+│   ├── envelope_check.py          # 23번 포락선 분석
+│   ├── decision_system_check.py   # 24번 전체 기록 일치 확인
+│   └── legacy_skew_repro.py       # 24번 예전 불일치 재현
+├── results/                       # 17~24번 결과
 ├── tests/
 │   ├── test_alarm.py
 │   ├── test_metrics.py
@@ -486,7 +438,7 @@ bearing-predictive-maintenance/
 │   ├── test_alarm_sweep.py
 │   ├── test_maintenance_*.py
 │   ├── test_envelope_check.py
-│   └── test_integration.py
+│   └── test_decision_system.py
 ├── dashboard.py
 ├── Dockerfile
 ├── docker-compose.yml
@@ -521,6 +473,7 @@ bearing-predictive-maintenance/
 | 21 | XJTU-SY 독립 테스트 |
 | 22 | 경보 임계값 민감도 (스크립트, 사후 분석) |
 | 23 | 정비 판단 연구: 고장 위험 예측, 평가 방법 점검, 포락선 분석, XJTU-SY 검증 (스크립트) |
+| 24 | 정비 판단 시스템: 전체 기록 일치 확인, 예전 불일치 재현 (스크립트) |
 
 ## 9. Getting Started
 
@@ -541,24 +494,26 @@ python -m pip install -r requirements.txt
 원본 FEMTO-ST 데이터는 `data/FEMTOBearingDataSet/`에
 배치합니다. 상세 데이터 경로는 `src/config.py`를 따릅니다.
 
+지금 시스템은 원본 CSV만 있으면 실행됩니다. 아래는 이전 연구를 다시 돌릴 때 필요합니다.
+
 1. 06번 노트북에서 학습용 Histogram 및 FFT 데이터 생성
 2. 12번 노트북에서 최종 RUL 구조 및 평가 결과 확인
 3. 16번 노트북의 최종 GBM 및 SAE 학습 셀 실행
-4. 대시보드 검증 모드용 LOBO 모델 생성: `python -m scripts.train_lobo_models`
+4. 예전 화면의 검증 모드용 LOBO 모델 생성: `python -m scripts.train_lobo_models`
 
-배포 모델 파일:
+예전 시스템과 재현 스크립트가 쓰는 모델 파일:
 
 ```text
 checkpoints/final/
 ├── final_rul_gbm.joblib
-├── lobo_rul_gbm.joblib   # 선택: 없으면 대시보드는 배포 모델만 표시
+├── lobo_rul_gbm.joblib   # 선택
 └── final_sae.pt
 ```
 
 원본 데이터와 학습된 모델은 Git 저장소에 포함되지 않습니다.
 
-16번 노트북에는 `src/`와 `dashboard.py`를 작성하는 셀이 포함되어
-있으므로 전체 셀을 일괄 실행하지 않습니다.
+16번 노트북에는 예전 시스템의 `src/`와 `dashboard.py`를 쓰는 셀이 있습니다.
+지금 코드를 덮어쓰므로 전체 셀을 한꺼번에 실행하지 않습니다.
 
 ### Reproduce Experiments
 
@@ -575,6 +530,8 @@ checkpoints/final/
 | 21 | `python -m scripts.xjtu features` → `gbm` → `cnn {seed}` | XJTU-SY 원본, 배포 GBM |
 | 22 | `python -m scripts.alarm_threshold_sweep` | 06번 산출물, 21번 특징(선택) |
 | 23 | `python -m scripts.maintenance_decision exp01` → `exp02` | 06번 산출물 |
+| 24 | `python -m scripts.decision_system_check` | FEMTO 원본, 21번 특징 |
+| 24 | `python -m scripts.legacy_skew_repro` | 06번 산출물, 배포 GBM |
 
 XJTU-SY는 [공식 저장소](https://github.com/WangBiaoXJTU/xjtu-sy-bearing-datasets)의 안내에 따라 받아
 `data/XJTU-SY_Bearing_Datasets/`에 풉니다.
@@ -582,52 +539,47 @@ XJTU-SY는 [공식 저장소](https://github.com/WangBiaoXJTU/xjtu-sy-bearing-da
 
 ### Run with Docker Compose
 
-`data/FEMTOBearingDataSet/`와 `checkpoints/final/`이 준비되어 있으면 한 줄로 API와 대시보드를 함께 띄웁니다.
-코드만 이미지에 들어가고, 데이터와 모델은 읽기 전용으로 연결됩니다 (이미지 약 2.4GB, 첫 빌드 약 4분).
+`data/FEMTOBearingDataSet/`(원본 CSV)만 있으면 판단 서버와 화면을 한 줄로 띄웁니다. 학습 모델 파일은 필요 없습니다.
+`data/processed/xjtu_v1/`(21번 `features` 결과)이 있으면 XJTU-SY도 재생할 수 있습니다.
 
 ```cmd
 docker compose up --build
 ```
 
-- Dashboard: http://localhost:8501
+- 화면: http://localhost:8501
 - API Documentation: http://localhost:8000/docs
 - 8000번이나 8501번 포트를 다른 컨테이너가 쓰고 있으면 API가 시작되지 않습니다. 그 컨테이너를 멈추거나 `docker-compose.yml`의 `ports` 왼쪽 숫자(호스트 포트)를 바꾸면 됩니다.
 - 종료: `docker compose down`
 
-### Run FastAPI
-
-첫 번째 터미널:
+### Run without Docker
 
 ```cmd
 .venv\Scripts\activate
-python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
+python -m uvicorn src.decision.server:app --port 8000
 ```
 
-API Documentation: http://127.0.0.1:8000/docs
+다른 터미널에서:
 
-| Method | Endpoint | Description |
+```cmd
+.venv\Scripts\activate
+python -m streamlit run dashboard.py
+```
+
+| Method | Endpoint | 설명 |
 |---|---|---|
-| GET | /health | 모델 상태 확인 |
-| GET | /bearings | 설비 목록 |
-| POST | /sessions | 추론 세션 생성 |
-| POST | /sessions/{id}/step | 순차 추론 |
-| DELETE | /sessions/{id} | 세션 삭제 |
+| GET | /health, /rule, /bearings | 상태, 규칙과 한계, 설비 목록 |
+| POST | /sessions | 재생 시작 |
+| POST | /sessions/{id}/step | 다음 측정을 넣고 판단 |
+| GET | /sessions/{id} | 지금까지의 판단 |
+| POST | /sessions/{id}/parity | 배치와 단계별 비교 (`fault`로 모의 오류) |
+| DELETE | /sessions/{id} | 삭제 |
 
-### Run Dashboard
-
-두 번째 터미널:
-
-```cmd
-.venv\Scripts\activate
-python -m streamlit run dashboard.py --theme.base dark --theme.primaryColor "#38BDF8" --theme.backgroundColor "#0B1120" --theme.secondaryBackgroundColor "#111827" --theme.textColor "#E2E8F0"
-```
-
-Dashboard: http://localhost:8501
+재생 기록은 `data/decision/sessions.db`에 저장되어 서버를 다시 켜도 이어집니다.
 
 ### Run Tests
 
 ```cmd
-python -m pytest tests -v -rs
+python -m pytest tests legacy -v -rs
 ```
 
 데이터 및 모델이 없는 환경에서는 일부 테스트가
@@ -642,10 +594,8 @@ python -m pytest tests -v -rs
 - 탐지된 12개 중 7개는 기록 종료 10분 이내에 경보가 발생했습니다.
 - 경보 후 구간이 긴 베어링에서 RUL을 크게 짧게 예측하고 감소가 정체되는 문제가 남아 있습니다.
 - 일부 베어링은 기록 종료가 실제 물리적 고장인지 불분명합니다.
-- 최종 모델은 수평축 히스토그램 및 정규화 FFT를 사용합니다.
-- 추론 세션은 메모리에 저장되며 영구 저장 구조는 없습니다.
-- 정비 판단 연구의 FFT 규칙은 외부 데이터에서 연기율 40%로 목표(50%)에 못 미쳐 배포하지 않았습니다.
-- 실시간 추론의 이력 기반 이동평균 연산 최적화가 필요합니다.
+- 시스템이 쓰는 FFT 규칙은 외부 데이터에서 연기율 40%로 목표(50%)에 못 미쳤습니다. 실제 정비 판단에 쓸 수준이 아닙니다.
+- 판단은 측정마다 따로 내리므로 미룸과 교체가 오갈 수 있습니다. 이를 줄이는 규칙은 새로 검증해야 해서 넣지 않았습니다.
 - Docker Compose로 로컬 실행은 확인했습니다. 실제 센서 연동과 운영 환경 검증은 후속 과제입니다.
 
 본 프로젝트는 제조 AI 예지보전의 연구 및
@@ -659,7 +609,7 @@ python -m pytest tests -v -rs
 - Data Processing: NumPy, pandas, SciPy
 - Machine Learning: scikit-learn
 - Deep Learning: PyTorch, TensorFlow/Keras
-- Backend: FastAPI, Uvicorn
+- Backend: FastAPI, Uvicorn, SQLite
 - Deployment: Docker, Docker Compose
 - Dashboard: Streamlit, Plotly
 - Testing: pytest

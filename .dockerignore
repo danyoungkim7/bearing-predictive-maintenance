@@ -3,7 +3,9 @@
 venv
 data
 checkpoints
-results
+results/*
+!results/23_maintenance_decision
+!results/24_decision_system
 archive
 portfolio
 *.ipynb
