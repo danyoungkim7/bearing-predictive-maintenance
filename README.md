@@ -490,7 +490,7 @@ checkpoints/final/
 원본 데이터, 학습된 모델, 이전 실험 백업 파일은
 Git 저장소에 포함되지 않습니다.
 
-16번 노트북 후반에는 구현 및 파일 정리 작업도 포함되어
+16번 노트북에는 `src/`와 `dashboard.py`를 작성하는 셀이 포함되어
 있으므로 전체 셀을 일괄 실행하지 않습니다.
 
 ### Run with Docker Compose
@@ -504,7 +504,7 @@ docker compose up --build
 
 - Dashboard: http://localhost:8501
 - API Documentation: http://localhost:8000/docs
-- 8000번이나 8501번 포트를 다른 컨테이너가 쓰고 있으면 API가 시작되지 않습니다. 그 컨테이너를 멈추거나 `docker-compose.yml`의 `ports` 왼쪽 숫자(호스트 포트)를 바꿔 주세요.
+- 8000번이나 8501번 포트를 다른 컨테이너가 쓰고 있으면 API가 시작되지 않습니다. 그 컨테이너를 멈추거나 `docker-compose.yml`의 `ports` 왼쪽 숫자(호스트 포트)를 바꾸면 됩니다.
 - 종료: `docker compose down`
 
 ### Run FastAPI

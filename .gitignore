@@ -54,5 +54,5 @@ checkpoints/
 # Test cache
 .pytest_cache/
 
-# Portfolio drafts (Notion export)
+# Local documents
 portfolio/
