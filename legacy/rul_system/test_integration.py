@@ -36,7 +36,7 @@ def api_client():
             pytest.skip(f'Model unavailable: {name}')
 
     from fastapi.testclient import TestClient
-    from src.api import app
+    from legacy.rul_system.api import app
 
     with TestClient(app) as client:
         yield client
@@ -147,7 +147,7 @@ def test_end_to_end(api_client, bearing):
 
     files = require_data(bearing)
 
-    from src.api import engine
+    from legacy.rul_system.api import engine
 
     df = extract_features(bearing)
     hist, _ = load_npz(bearing)
@@ -256,7 +256,7 @@ def test_end_to_end(api_client, bearing):
 # 5. LOBO 검증 모드: 시연 설비를 뺀 모델로 추론하고, 배치 LOBO 예측과 일치
 def test_lobo_mode_end_to_end(api_client):
 
-    from src.api import engine
+    from legacy.rul_system.api import engine
 
     if not engine.lobo_models:
         pytest.skip('LOBO models unavailable')

@@ -1,0 +1,31 @@
+{
+  "bearing": "Bearing1_1",
+  "system": "Linux",
+  "predictions": 660,
+  "mismatched": 45,
+  "max_diff_sec": 49.62701247001661,
+  "original_run": {
+    "system": "Windows",
+    "predictions": 660,
+    "mismatched": 48,
+    "max_diff_sec": 49.6
+  },
+  "inputs": {
+    "현재값 13개": {
+      "max_diff": 0.0,
+      "mismatched_values": 0
+    },
+    "최근 10회 평균 13개": {
+      "max_diff": 1.4210854715202004e-14,
+      "mismatched_values": 3754
+    },
+    "최근 10회 변화량 13개": {
+      "max_diff": 0.0,
+      "mismatched_values": 0
+    },
+    "경보 후 시간 1개": {
+      "max_diff": 0.0,
+      "mismatched_values": 0
+    }
+  }
+}

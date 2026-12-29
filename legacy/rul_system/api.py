@@ -7,9 +7,9 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel
 
-from .config import BEARINGS, INTERVAL_MIN
+from src.config import BEARINGS, INTERVAL_MIN
 from .inference import InferenceEngine
-from .simulator import replay_measurements, measurement_files
+from src.simulator import replay_measurements, measurement_files
 
 
 app = FastAPI(
